@@ -1,0 +1,52 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wfu_timetable/core/models.dart';
+import 'package:wfu_timetable/core/theme.dart';
+import 'package:wfu_timetable/data/repository.dart';
+import 'package:wfu_timetable/state/app_controller.dart';
+import 'package:wfu_timetable/ui/home_shell.dart';
+
+AppController _controller() {
+  final doc = jsonDecode(File('assets/mock/schedule.json').readAsStringSync()) as Map<String, dynamic>;
+  final c = AppController();
+  c.data = Repository.scheduleFromDocument(doc, const []);
+  c.selectedWeek = 15;
+  c.lastUpdated = DateTime(2026, 12, 11, 14, 44);
+  c.changes = [
+    const Change(kind: 'added', kbid: 'k', title: '测试课程', text: '新增 测试课程 周一1-2节', week: 15),
+  ];
+  return c;
+}
+
+void main() {
+  testWidgets('底部四个标签可切换', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(MaterialApp(
+      theme: buildTheme(lightPalette),
+      home: HomeShell(controller: _controller()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('第 15 周'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.wb_sunny_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('今天'), findsWidgets);
+
+    await tester.tap(find.byIcon(Icons.notifications_none));
+    await tester.pumpAndSettle();
+    expect(find.text('变动记录'), findsOneWidget);
+    expect(find.text('新增 测试课程 周一1-2节'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+    expect(find.text('设置'), findsWidgets);
+    expect(find.text('刷新间隔'), findsOneWidget);
+    expect(find.text('导出 ICS'), findsOneWidget);
+  });
+}

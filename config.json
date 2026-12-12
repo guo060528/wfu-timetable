@@ -1,0 +1,30 @@
+{
+  "refresh_interval_minutes": 60,
+  "use_proxy": false,
+  "proxy_url": "http://127.0.0.1:10808",
+  "request_timeout": {
+    "connect": 8,
+    "read": 20
+  },
+  "max_retries": 1,
+  "period_times": {
+    "1": ["08:00", "08:50"],
+    "2": ["09:00", "09:50"],
+    "3": ["10:10", "11:00"],
+    "4": ["11:10", "12:00"],
+    "5": ["14:40", "15:30"],
+    "6": ["15:40", "16:30"],
+    "7": ["16:40", "17:30"],
+    "8": ["17:40", "18:30"],
+    "9": ["19:40", "20:30"],
+    "10": ["20:40", "21:30"]
+  },
+  "theme": "auto",
+  "autostart": false,
+  "reminder_enabled": false,
+  "reminder_minutes": 10,
+  "browser_channel": "msedge",
+  "auto_open_login": true,
+  "login_timeout_seconds": 300,
+  "device_id": "257245f4f8da3f1af81f3673c845cd9b"
+}

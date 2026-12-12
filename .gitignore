@@ -1,0 +1,25 @@
+# 运行时数据（含 Cookie，绝不提交）
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 打包产物
+build/
+dist/
+*.spec
+*.apk
+*.exe
+
+# 移动端构建产物
+mobile/release/
+mobile/.dart_tool/
+mobile/.flutter-plugins-dependencies
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

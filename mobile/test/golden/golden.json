@@ -1,0 +1,1228 @@
+{
+ "source": "E:/课程表/data/snapshot.json",
+ "current_week": 15,
+ "term": "2026-2027-1",
+ "weeks": [
+  {
+   "value": 1,
+   "name": "08-31 ~ 09-06",
+   "start": "2026-08-31",
+   "end": "2026-09-06"
+  },
+  {
+   "value": 2,
+   "name": "09-07 ~ 09-13",
+   "start": "2026-09-07",
+   "end": "2026-09-13"
+  },
+  {
+   "value": 3,
+   "name": "09-14 ~ 09-20",
+   "start": "2026-09-14",
+   "end": "2026-09-20"
+  },
+  {
+   "value": 4,
+   "name": "09-21 ~ 09-27",
+   "start": "2026-09-21",
+   "end": "2026-09-27"
+  },
+  {
+   "value": 5,
+   "name": "09-28 ~ 10-04",
+   "start": "2026-09-28",
+   "end": "2026-10-04"
+  },
+  {
+   "value": 6,
+   "name": "10-05 ~ 10-11",
+   "start": "2026-10-05",
+   "end": "2026-10-11"
+  },
+  {
+   "value": 7,
+   "name": "10-12 ~ 10-18",
+   "start": "2026-10-12",
+   "end": "2026-10-18"
+  },
+  {
+   "value": 8,
+   "name": "10-19 ~ 10-25",
+   "start": "2026-10-19",
+   "end": "2026-10-25"
+  },
+  {
+   "value": 9,
+   "name": "10-26 ~ 11-01",
+   "start": "2026-10-26",
+   "end": "2026-11-01"
+  },
+  {
+   "value": 10,
+   "name": "11-02 ~ 11-08",
+   "start": "2026-11-02",
+   "end": "2026-11-08"
+  },
+  {
+   "value": 11,
+   "name": "11-09 ~ 11-15",
+   "start": "2026-11-09",
+   "end": "2026-11-15"
+  },
+  {
+   "value": 12,
+   "name": "11-16 ~ 11-22",
+   "start": "2026-11-16",
+   "end": "2026-11-22"
+  },
+  {
+   "value": 13,
+   "name": "11-23 ~ 11-29",
+   "start": "2026-11-23",
+   "end": "2026-11-29"
+  },
+  {
+   "value": 14,
+   "name": "11-30 ~ 12-06",
+   "start": "2026-11-30",
+   "end": "2026-12-06"
+  },
+  {
+   "value": 15,
+   "name": "12-07 ~ 12-13",
+   "start": "2026-12-07",
+   "end": "2026-12-13"
+  },
+  {
+   "value": 16,
+   "name": "12-14 ~ 12-20",
+   "start": "2026-12-14",
+   "end": "2026-12-20"
+  },
+  {
+   "value": 17,
+   "name": "12-21 ~ 12-27",
+   "start": "2026-12-21",
+   "end": "2026-12-27"
+  },
+  {
+   "value": 18,
+   "name": "12-28 ~ 01-03",
+   "start": "2026-12-28",
+   "end": "2027-01-03"
+  },
+  {
+   "value": 19,
+   "name": "01-04 ~ 01-10",
+   "start": "2027-01-04",
+   "end": "2027-01-10"
+  },
+  {
+   "value": 20,
+   "name": "01-11 ~ 01-17",
+   "start": "2027-01-11",
+   "end": "2027-01-17"
+  }
+ ],
+ "periods": {
+  "1": {
+   "start": "08:00",
+   "end": "08:50"
+  },
+  "2": {
+   "start": "09:00",
+   "end": "09:50"
+  },
+  "3": {
+   "start": "10:10",
+   "end": "11:00"
+  },
+  "4": {
+   "start": "11:10",
+   "end": "12:00"
+  },
+  "5": {
+   "start": "14:40",
+   "end": "15:30"
+  },
+  "6": {
+   "start": "15:40",
+   "end": "16:30"
+  },
+  "7": {
+   "start": "16:40",
+   "end": "17:30"
+  },
+  "8": {
+   "start": "17:40",
+   "end": "18:30"
+  },
+  "9": {
+   "start": "19:40",
+   "end": "20:30"
+  },
+  "10": {
+   "start": "20:40",
+   "end": "21:30"
+  }
+ },
+ "patterns": [
+  {
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "kxh": "1",
+   "xnxqdm": "2026-2027-1",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "room_code": "AGK00G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "week_mask": "0011111111111111110000000"
+  },
+  {
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "kxh": "1",
+   "xnxqdm": "2026-2027-1",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "room_code": "A07007110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "week_mask": "1111111011111111110000000"
+  },
+  {
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "kxh": "1",
+   "xnxqdm": "2026-2027-1",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "room_code": "A07007108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "week_mask": "1111111111011111000000000"
+  },
+  {
+   "kbid": "A70BAB5AF8B64559997603E80E3134D3",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "kxh": "2",
+   "xnxqdm": "2026-2027-1",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7112",
+   "room_code": "A07007112",
+   "weekday": 5,
+   "start_period": 3,
+   "end_period": 4,
+   "week_mask": "0000000000000010000000000"
+  },
+  {
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "kxh": "3",
+   "xnxqdm": "2026-2027-1",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "room_code": "A07007110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "week_mask": "0000000011111110000000000"
+  }
+ ],
+ "instances": [
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-09-01",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-09-01",
+   "week": 1
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-09-01",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-01",
+   "week": 1
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-09-08",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-09-08",
+   "week": 2
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-09-08",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-08",
+   "week": 2
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-09-15",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-09-15",
+   "week": 3
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-09-15",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-15",
+   "week": 3
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-09-16",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-16",
+   "week": 3
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-09-22",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-09-22",
+   "week": 4
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-09-22",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-22",
+   "week": 4
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-09-23",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-23",
+   "week": 4
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-09-29",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-09-29",
+   "week": 5
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-09-29",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-29",
+   "week": 5
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-09-30",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-09-30",
+   "week": 5
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-10-06",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-10-06",
+   "week": 6
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-10-06",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-06",
+   "week": 6
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-10-07",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-07",
+   "week": 6
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-10-13",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-10-13",
+   "week": 7
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-10-13",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-13",
+   "week": 7
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-10-14",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-14",
+   "week": 7
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-10-20",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-20",
+   "week": 8
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-10-21",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-21",
+   "week": 8
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-10-26",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-10-26",
+   "week": 9
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-10-27",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-10-27",
+   "week": 9
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-10-27",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-27",
+   "week": 9
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-10-28",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-10-28",
+   "week": 9
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-11-02",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-11-02",
+   "week": 10
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-11-03",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-11-03",
+   "week": 10
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-11-03",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-03",
+   "week": 10
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-11-04",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-04",
+   "week": 10
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-11-09",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-11-09",
+   "week": 11
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-11-10",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-11-10",
+   "week": 11
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-11-11",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-11",
+   "week": 11
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-11-16",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-11-16",
+   "week": 12
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-11-17",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-11-17",
+   "week": 12
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-11-17",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-17",
+   "week": 12
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-11-18",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-18",
+   "week": 12
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-11-23",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-11-23",
+   "week": 13
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-11-24",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-11-24",
+   "week": 13
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-11-24",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-24",
+   "week": 13
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-11-25",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-11-25",
+   "week": 13
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-11-30",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-11-30",
+   "week": 14
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-12-01",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-12-01",
+   "week": 14
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-12-01",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-01",
+   "week": 14
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-12-02",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-02",
+   "week": 14
+  },
+  {
+   "id": "E994A6C94CEC4C22AF45DC9AC8EE8313-2026-12-07",
+   "kbid": "E994A6C94CEC4C22AF45DC9AC8EE8313",
+   "kch": "8667B9EB5074476CA44E09EAB5FE1635",
+   "title": "数字信号处理",
+   "teacher": "张帅",
+   "room": "7110",
+   "weekday": 1,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-12-07",
+   "week": 15
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-12-08",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-12-08",
+   "week": 15
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-12-08",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-08",
+   "week": 15
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-12-09",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-09",
+   "week": 15
+  },
+  {
+   "id": "A70BAB5AF8B64559997603E80E3134D3-2026-12-11",
+   "kbid": "A70BAB5AF8B64559997603E80E3134D3",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7112",
+   "weekday": 5,
+   "start_period": 3,
+   "end_period": 4,
+   "start_time": "10:10",
+   "end_time": "12:00",
+   "date": "2026-12-11",
+   "week": 15
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-12-15",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-12-15",
+   "week": 16
+  },
+  {
+   "id": "75383F33AA3C4695B083563FA1EC604C-2026-12-15",
+   "kbid": "75383F33AA3C4695B083563FA1EC604C",
+   "kch": "0EA3679776D546B0AB815B55312E69D7",
+   "title": "电磁场与电磁波",
+   "teacher": "翟学琳",
+   "room": "7108",
+   "weekday": 2,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-15",
+   "week": 16
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-12-16",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-16",
+   "week": 16
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-12-22",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-12-22",
+   "week": 17
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-12-23",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-23",
+   "week": 17
+  },
+  {
+   "id": "688B67F77DDA496597A0D3BEECF573B1-2026-12-29",
+   "kbid": "688B67F77DDA496597A0D3BEECF573B1",
+   "kch": "9AA51889CF8145C1904ACA9FAC1714EE",
+   "title": "通信原理",
+   "teacher": "张鲁筠",
+   "room": "7110",
+   "weekday": 2,
+   "start_period": 1,
+   "end_period": 2,
+   "start_time": "08:00",
+   "end_time": "09:50",
+   "date": "2026-12-29",
+   "week": 18
+  },
+  {
+   "id": "3028B6508E8E417CACAD7061D814939D-2026-12-30",
+   "kbid": "3028B6508E8E417CACAD7061D814939D",
+   "kch": "15C641B9C0C540E0B619C70EB7D4EDBC",
+   "title": "单片机技术及应用",
+   "teacher": "朱海玲",
+   "room": "G510",
+   "weekday": 3,
+   "start_period": 5,
+   "end_period": 6,
+   "start_time": "14:40",
+   "end_time": "16:30",
+   "date": "2026-12-30",
+   "week": 18
+  }
+ ],
+ "checks": {
+  "week15_tuesday": "2026-12-08",
+  "comm_week15_room": "7110"
+ },
+ "changes": {
+  "added": [
+   {
+    "kind": "added",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "新增 单片机技术及应用 周三5-6节 教室 G510",
+    "week": 3,
+    "fields": []
+   }
+  ],
+  "removed": [
+   {
+    "kind": "removed",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "删除 单片机技术及应用 周三5-6节",
+    "week": 3,
+    "fields": []
+   }
+  ],
+  "title": [
+   {
+    "kind": "modified",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "计算机网络",
+    "text": "计算机网络 周三5-6节 课程名 单片机技术及应用 → 计算机网络",
+    "week": 3,
+    "fields": [
+     "title"
+    ]
+   }
+  ],
+  "teacher": [
+   {
+    "kind": "modified",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "单片机技术及应用 周三5-6节 教师 朱海玲 → 李四",
+    "week": 3,
+    "fields": [
+     "teacher"
+    ]
+   }
+  ],
+  "room": [
+   {
+    "kind": "modified",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "单片机技术及应用 周三5-6节 教室 G510 → 7112",
+    "week": 3,
+    "fields": [
+     "room"
+    ]
+   }
+  ],
+  "slot": [
+   {
+    "kind": "modified",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "单片机技术及应用 周三5-6节 → 周四3-4节",
+    "week": 3,
+    "fields": [
+     "weekday",
+     "start_period",
+     "end_period"
+    ]
+   }
+  ],
+  "weeks": [
+   {
+    "kind": "modified",
+    "kbid": "3028B6508E8E417CACAD7061D814939D",
+    "title": "单片机技术及应用",
+    "text": "单片机技术及应用 周三5-6节 周次 3-18周 → 9-18周",
+    "week": 9,
+    "fields": [
+     "week_mask"
+    ]
+   }
+  ]
+ },
+ "format_weeks": {
+  "mask": "3-18周",
+  "mask10": "1、3、5、7、9、11、13、15、17、19周"
+ },
+ "ics_sample": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//WFU Timetable//CN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:潍坊学院课程表\r\nX-WR-TIMEZONE:Asia/Shanghai\r\nBEGIN:VTIMEZONE\r\nTZID:Asia/Shanghai\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0800\r\nTZOFFSETTO:+0800\r\nTZNAME:CST\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:688B67F77DDA496597A0D3BEECF573B1-20260901@wfu-timetable\r\nDTSTAMP:20260901T000000Z\r\nDTSTART;TZID=Asia/Shanghai:20260901T080000\r\nDTEND;TZID=Asia/Shanghai:20260901T095000\r\nSUMMARY:通信原理\r\nLOCATION:7110\r\nDESCRIPTION:教师：张鲁筠\\n节次：第1-2节\\n周次：第1周\\n课\r\n 程代码：9AA51889CF8145C1904ACA9FAC1714EE\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:75383F33AA3C4695B083563FA1EC604C-20260901@wfu-timetable\r\nDTSTAMP:20260901T000000Z\r\nDTSTART;TZID=Asia/Shanghai:20260901T144000\r\nDTEND;TZID=Asia/Shanghai:20260901T163000\r\nSUMMARY:电磁场与电磁波\r\nLOCATION:7108\r\nDESCRIPTION:教师：翟学琳\\n节次：第5-6节\\n周次：第1周\\n课\r\n 程代码：0EA3679776D546B0AB815B55312E69D7\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:688B67F77DDA496597A0D3BEECF573B1-20260908@wfu-timetable\r\nDTSTAMP:20260901T000000Z\r\nDTSTART;TZID=Asia/Shanghai:20260908T080000\r\nDTEND;TZID=Asia/Shanghai:20260908T095000\r\nSUMMARY:通信原理\r\nLOCATION:7110\r\nDESCRIPTION:教师：张鲁筠\\n节次：第1-2节\\n周次：第2周\\n课\r\n 程代码：9AA51889CF8145C1904ACA9FAC1714EE\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+ "auth_cases": [
+  {
+   "payload": {
+    "code": "0x000000",
+    "msg": "ok"
+   },
+   "is_auth": false
+  },
+  {
+   "payload": {
+    "code": "sys_auth_cplus_1001",
+    "msg": ""
+   },
+   "is_auth": true
+  },
+  {
+   "payload": {
+    "code": "10013",
+    "msg": ""
+   },
+   "is_auth": true
+  },
+  {
+   "payload": {
+    "code": "0x0000002e",
+    "msg": ""
+   },
+   "is_auth": true
+  },
+  {
+   "payload": {
+    "infocode": "10013",
+    "code": "x"
+   },
+   "is_auth": true
+  },
+  {
+   "payload": {
+    "code": "0x1",
+    "msg": "请重新登录"
+   },
+   "is_auth": true
+  },
+  {
+   "payload": {
+    "code": "0x1",
+    "msg": "系统繁忙"
+   },
+   "is_auth": false
+  }
+ ],
+ "sentinel_xh": "2023012345678"
+}
