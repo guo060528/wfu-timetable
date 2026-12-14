@@ -6,6 +6,8 @@ import '../core/layout.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../state/app_controller.dart';
+import 'glass/glass_panel.dart';
+import 'glass/glass_tokens.dart';
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({super.key, required this.controller, this.nowOverride});
@@ -39,7 +41,7 @@ class _TodayScreenState extends State<TodayScreen> {
     return AnimatedBuilder(
       animation: widget.controller,
       builder: (context, _) {
-        final palette = Theme.of(context).brightness == Brightness.dark ? darkPalette : lightPalette;
+        final tokens = GlassTokens.of(context);
         final now = widget.nowOverride ?? DateTime.now();
         final courses = widget.controller.coursesOn(now);
         final week = widget.controller.currentWeek;
@@ -49,7 +51,7 @@ class _TodayScreenState extends State<TodayScreen> {
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 4),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -57,27 +59,28 @@ class _TodayScreenState extends State<TodayScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('今天', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: palette.text)),
-                        const SizedBox(height: 3),
                         Text(
-                          '${now.month} 月 ${now.day} 日 · 第 $week 周 · ${weekdayCn[now.weekday]}',
+                          '今天',
+                          style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: tokens.text, height: 1.1),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${weekdayCn[now.weekday]} · ${now.month}月${now.day}日 · 第 $week 周',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11.5, color: palette.textMuted),
+                          style: TextStyle(fontSize: 12, color: tokens.textMuted),
                         ),
                       ],
                     ),
                   ),
                   if (courses.isNotEmpty)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: palette.accentSoft,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                    GlassPanel(
+                      radius: GlassTokens.radiusPill,
+                      highlight: false,
+                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                       child: Text(
-                        '${courses.length} 节课 · 已结束 $done',
-                        style: TextStyle(fontSize: 10.5, color: palette.accent),
+                        '${courses.length} 节 · 已结束 $done',
+                        style: TextStyle(fontSize: 10.5, color: tokens.accentInk, fontWeight: FontWeight.w600),
                       ),
                     ),
                 ],
@@ -85,29 +88,23 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
             if (next != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 2),
-                child: Row(
-                  children: [
-                    Icon(Icons.notifications_active_outlined, size: 15, color: palette.warning),
-                    const SizedBox(width: 6),
-                    Text(
-                      _nextText(next, now),
-                      style: TextStyle(fontSize: 11.5, color: palette.warning),
-                    ),
-                  ],
-                ),
+                padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                child: _NextCard(next: next, now: now),
               ),
             Expanded(
               child: courses.isEmpty
-                  ? _empty(palette)
+                  ? _empty(tokens)
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 20),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
                       itemCount: courses.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) => _CourseTile(
-                        course: courses[index],
-                        now: now,
-                        palette: palette,
+                      itemBuilder: (context, index) => GlassEntrance(
+                        index: index,
+                        child: _CourseTile(
+                          course: courses[index],
+                          now: now,
+                          tokens: tokens,
+                        ),
                       ),
                     ),
             ),
@@ -117,16 +114,31 @@ class _TodayScreenState extends State<TodayScreen> {
     );
   }
 
-  Widget _empty(AppPalette palette) {
+  Widget _empty(GlassTokens tokens) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('☕', style: TextStyle(fontSize: 34, color: palette.textMuted)),
-          const SizedBox(height: 12),
-          Text('今天没有课，好好休息', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: palette.text)),
+          Container(
+            width: 104,
+            height: 104,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [tokens.panelTop, tokens.panelBottom],
+              ),
+              border: Border.all(color: tokens.borderTop.withValues(alpha: 0.6)),
+              boxShadow: tokens.panelShadow(),
+            ),
+            child: const Text('☕', style: TextStyle(fontSize: 40)),
+          ),
+          const SizedBox(height: 16),
+          Text('今天没有课，好好休息', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: tokens.text)),
           const SizedBox(height: 5),
-          Text('享受属于自己的一天', style: TextStyle(fontSize: 11.5, color: palette.textMuted)),
+          Text('享受属于自己的一天', style: TextStyle(fontSize: 11.5, color: tokens.textMuted)),
         ],
       ),
     );
@@ -141,22 +153,82 @@ class _TodayScreenState extends State<TodayScreen> {
     return null;
   }
 
-  String _nextText(CourseInstance next, DateTime now) {
-    final start = toMinutes(next.startTime);
-    if (start == null) return '下一节 ${next.title} ${next.startTime}';
-    final minutes = (start - nowMinutes(now)).ceil();
-    return '下一节 ${next.title} ${next.startTime} · $minutes 分钟后';
-  }
-
   int? _endMinutes(CourseInstance c) => toMinutes(c.endTime);
 }
 
+class _NextCard extends StatelessWidget {
+  const _NextCard({required this.next, required this.now});
+
+  final CourseInstance next;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = GlassTokens.of(context);
+    final palette = tokens.palette;
+    final cc = courseGlassColors(next.title, dark: tokens.dark, glass: tokens.enabled);
+    final start = toMinutes(next.startTime);
+    final minutes = start == null ? null : (start - nowMinutes(now)).ceil();
+
+    return GlassPanel(
+      radius: 22,
+      blur: true,
+      padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: palette.accent.withValues(alpha: tokens.enabled ? 0.12 : 0.15),
+              border: Border.all(color: palette.accent.withValues(alpha: 0.28)),
+            ),
+            child: Icon(Icons.notifications_active_outlined, size: 21, color: tokens.accentInk),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  minutes == null ? '下一节' : '下一节 · $minutes 分钟后',
+                  style: TextStyle(fontSize: 10.5, color: tokens.accentInk, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  next.title.isEmpty ? '未命名课程' : next.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: tokens.text),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  [next.startTime, if (next.room.isNotEmpty) next.room].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: tokens.textMuted),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 3,
+            height: 42,
+            decoration: BoxDecoration(color: cc.accent, borderRadius: BorderRadius.circular(2)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CourseTile extends StatelessWidget {
-  const _CourseTile({required this.course, required this.now, required this.palette});
+  const _CourseTile({required this.course, required this.now, required this.tokens});
 
   final CourseInstance course;
   final DateTime now;
-  final AppPalette palette;
+  final GlassTokens tokens;
 
   @override
   Widget build(BuildContext context) {
@@ -165,20 +237,16 @@ class _CourseTile extends StatelessWidget {
     final minute = nowMinutes(now);
     final ongoing = start != null && end != null && minute >= start && minute < end;
     final finished = end != null && minute >= end;
-    final (fill, ink) = courseColors(course.title, dark: palette.isDark);
+    final cc = courseGlassColors(course.title, dark: tokens.dark, glass: tokens.enabled);
+    final palette = tokens.palette;
 
     return Opacity(
-      opacity: finished ? 0.52 : 1,
-      child: Container(
+      opacity: finished ? 0.56 : 1,
+      child: GlassPanel(
+        radius: 18,
+        blur: false,
+        tint: cc.accent.withValues(alpha: tokens.enabled ? 0.05 : 0),
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
-        decoration: BoxDecoration(
-          color: palette.surface,
-          borderRadius: BorderRadius.circular(11),
-          border: Border.all(
-            color: ongoing ? palette.accent : palette.border,
-            width: ongoing ? 1.4 : 1,
-          ),
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -190,14 +258,14 @@ class _CourseTile extends StatelessWidget {
                   Text(
                     course.startTime,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: finished ? palette.textMuted : palette.text,
+                      color: finished ? tokens.textMuted : tokens.text,
                     ),
                   ),
                   Text(
                     course.endTime,
-                    style: TextStyle(fontSize: 10, color: palette.textMuted),
+                    style: TextStyle(fontSize: 10, color: tokens.textMuted),
                   ),
                 ],
               ),
@@ -207,7 +275,7 @@ class _CourseTile extends StatelessWidget {
               height: 42,
               margin: const EdgeInsets.only(right: 10),
               decoration: BoxDecoration(
-                color: finished ? palette.border : ink,
+                color: finished ? tokens.textMuted.withValues(alpha: 0.4) : cc.accent,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -225,19 +293,23 @@ class _CourseTile extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: finished ? palette.textMuted : palette.text,
+                            color: finished ? tokens.textMuted : tokens.text,
                           ),
                         ),
                       ),
                       if (ongoing)
                         Container(
                           margin: const EdgeInsets.only(left: 6),
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(color: palette.accent, borderRadius: BorderRadius.circular(6)),
-                          child: Text('进行中', style: TextStyle(fontSize: 9, color: palette.accentText)),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: palette.accent.withValues(alpha: 0.20),
+                            borderRadius: BorderRadius.circular(GlassTokens.radiusPill),
+                            border: Border.all(color: palette.accent.withValues(alpha: 0.5)),
+                          ),
+                          child: Text('进行中', style: TextStyle(fontSize: 9, color: tokens.accentInk, fontWeight: FontWeight.w600)),
                         )
                       else if (finished)
-                        Text('已结束', style: TextStyle(fontSize: 9.5, color: palette.textMuted)),
+                        Text('已结束', style: TextStyle(fontSize: 9.5, color: tokens.textMuted)),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -249,7 +321,7 @@ class _CourseTile extends StatelessWidget {
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11, color: palette.textMuted),
+                    style: TextStyle(fontSize: 11, color: tokens.textMuted),
                   ),
                   if (ongoing) ...[
                     const SizedBox(height: 6),
@@ -258,8 +330,8 @@ class _CourseTile extends StatelessWidget {
                       child: LinearProgressIndicator(
                         minHeight: 3,
                         value: ((minute - start) / (end - start)).clamp(0.0, 1.0),
-                        backgroundColor: fill,
-                        color: ink,
+                        backgroundColor: cc.fill,
+                        color: cc.accent,
                       ),
                     ),
                   ],

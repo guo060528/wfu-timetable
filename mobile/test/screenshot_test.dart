@@ -7,9 +7,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wfu_timetable/core/models.dart';
 import 'package:wfu_timetable/core/theme.dart';
+import 'package:wfu_timetable/data/app_settings.dart';
 import 'package:wfu_timetable/data/repository.dart';
 import 'package:wfu_timetable/state/app_controller.dart';
 import 'package:wfu_timetable/ui/changes_screen.dart';
+import 'package:wfu_timetable/ui/glass/glass_background.dart';
+import 'package:wfu_timetable/ui/glass/glass_tokens.dart';
 import 'package:wfu_timetable/ui/timetable_screen.dart';
 import 'package:wfu_timetable/ui/today_screen.dart';
 
@@ -46,14 +49,23 @@ Future<void> _loadFonts() async {
 }
 
 Widget _app(Widget child, {required bool dark}) {
-  return MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(lightPalette),
-    darkTheme: buildTheme(darkPalette),
-    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-    home: Scaffold(
-      backgroundColor: dark ? darkPalette.bg : lightPalette.bg,
-      body: SafeArea(child: child),
+  return GlassScope(
+    level: VisualLevel.full,
+    animate: false,
+    child: MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(lightPalette),
+      darkTheme: buildTheme(darkPalette),
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      home: Stack(
+        children: [
+          const Positioned.fill(child: GlassBackground()),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            body: SafeArea(child: child),
+          ),
+        ],
+      ),
     ),
   );
 }

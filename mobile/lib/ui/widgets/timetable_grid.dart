@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../core/layout.dart';
 import '../../core/models.dart';
 import '../../core/theme.dart';
+import '../glass/glass_tokens.dart';
 
 class TimetableGrid extends StatefulWidget {
   const TimetableGrid({
@@ -49,6 +51,7 @@ class _TimetableGridState extends State<TimetableGrid> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = GlassTokens.of(context);
     final instances = widget.data.instances.where((i) => i.week == widget.week).toList();
     final weekStart = widget.data.weekInfo.byValue()[widget.week]?.start;
     final now = _now;
@@ -70,37 +73,49 @@ class _TimetableGridState extends State<TimetableGrid> {
         narrowWeekend: narrowWeekend,
       );
       final cards = layoutCards(instances, weekdays, metrics);
-      final painter = _GridPainter(
-        metrics: metrics,
-        weekdays: weekdays,
-        cards: cards,
-        periods: widget.data.periods,
-        weekStart: weekStart,
-        todayWeekday: todayWeekday,
-        now: now,
-        palette: widget.palette,
-        changedKbids: widget.changedKbids,
-      );
 
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (details) {
-            final pos = details.localPosition;
-            for (final card in cards.reversed) {
-              if (card.rect.contains(pos.dx, pos.dy)) {
-                widget.onTapCourse(card.instance);
-                return;
-              }
-            }
-          },
-          child: CustomPaint(
-            size: Size(metrics.contentWidth, metrics.contentHeight),
-            painter: painter,
-          ),
-        ),
+      return TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        builder: (context, value, child) {
+          final painter = _GridPainter(
+            metrics: metrics,
+            weekdays: weekdays,
+            cards: cards,
+            periods: widget.data.periods,
+            weekStart: weekStart,
+            todayWeekday: todayWeekday,
+            now: now,
+            palette: widget.palette,
+            changedKbids: widget.changedKbids,
+            tokens: tokens,
+            entrance: value,
+          );
+          return Opacity(
+            opacity: 0.45 + 0.55 * value,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (details) {
+                  final pos = details.localPosition;
+                  for (final card in cards.reversed) {
+                    if (card.rect.contains(pos.dx, pos.dy)) {
+                      widget.onTapCourse(card.instance);
+                      return;
+                    }
+                  }
+                },
+                child: CustomPaint(
+                  size: Size(metrics.contentWidth, metrics.contentHeight),
+                  painter: painter,
+                ),
+              ),
+            ),
+          );
+        },
       );
     });
   }
@@ -117,6 +132,8 @@ class _GridPainter extends CustomPainter {
     required this.now,
     required this.palette,
     required this.changedKbids,
+    required this.tokens,
+    required this.entrance,
   });
 
   final GridMetrics metrics;
@@ -128,22 +145,41 @@ class _GridPainter extends CustomPainter {
   final DateTime now;
   final AppPalette palette;
   final Set<String> changedKbids;
+  final GlassTokens tokens;
+  final double entrance;
+
+  static const double _gridRadius = 20;
 
   @override
   void paint(Canvas canvas, Size size) {
     final outer = Offset.zero & size;
+    final radius = tokens.enabled ? _gridRadius : 12.0;
 
     // 背景卡片
     final bgPath = Path()
-      ..addRRect(RRect.fromRectAndRadius(outer, const Radius.circular(12)));
+      ..addRRect(RRect.fromRectAndRadius(outer, Radius.circular(radius)));
     canvas.save();
     canvas.clipPath(bgPath);
-    canvas.drawRect(outer, Paint()..color = palette.surface);
+    if (tokens.enabled) {
+      canvas.drawRect(
+        outer,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              tokens.gridFill,
+              tokens.gridFill.withValues(alpha: tokens.gridFill.a * 0.6),
+            ],
+          ).createShader(outer),
+      );
+    } else {
+      canvas.drawRect(outer, Paint()..color = palette.surface);
+    }
 
-    // 今日整列淡底
+    // 今日整列玻璃提亮
     if (todayWeekday != null && weekdays.contains(todayWeekday)) {
       final column = weekdays.indexOf(todayWeekday!);
-      final tint = palette.accent.withValues(alpha: palette.isDark ? 0.09 : 0.07);
       canvas.drawRect(
         Rect.fromLTWH(
           metrics.columnX(column),
@@ -151,7 +187,7 @@ class _GridPainter extends CustomPainter {
           metrics.columnWidths[column],
           size.height - metrics.top - metrics.padding,
         ),
-        Paint()..color = tint,
+        Paint()..color = tokens.todayColumn,
       );
     }
 
@@ -164,13 +200,30 @@ class _GridPainter extends CustomPainter {
     canvas.restore();
 
     // 边框
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(outer.deflate(0.5), const Radius.circular(12)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = palette.border,
-    );
+    if (tokens.enabled) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(outer.deflate(0.5), Radius.circular(radius)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: tokens.dark ? 0.3 : 0.75),
+              Colors.white.withValues(alpha: tokens.dark ? 0.06 : 0.2),
+            ],
+          ).createShader(outer),
+      );
+    } else {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(outer.deflate(0.5), const Radius.circular(12)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = palette.border,
+      );
+    }
   }
 
   void _paintHeaders(Canvas canvas) {
@@ -181,9 +234,23 @@ class _GridPainter extends CustomPainter {
       if (isToday) {
         final pill = RRect.fromRectAndRadius(
           Rect.fromLTWH(rect.x + 2, rect.y + 2, rect.width - 4, rect.height - 4),
-          const Radius.circular(9),
+          Radius.circular(tokens.enabled ? 11 : 9),
         );
-        canvas.drawRRect(pill, Paint()..color = palette.accent);
+        if (tokens.enabled) {
+          canvas.drawRRect(
+            pill,
+            Paint()..color = palette.accent.withValues(alpha: 0.10),
+          );
+          canvas.drawRRect(
+            pill,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1
+              ..color = palette.accent.withValues(alpha: 0.30),
+          );
+        } else {
+          canvas.drawRRect(pill, Paint()..color = palette.accent);
+        }
       }
       final day = weekdayCn[weekday] ?? '';
       final dateText = weekStart == null
@@ -199,8 +266,11 @@ class _GridPainter extends CustomPainter {
         style: TextStyle(
           fontSize: 10.5,
           height: 1.1,
-          color: isToday ? palette.accentText : palette.textMuted,
-          fontWeight: FontWeight.w500,
+          // 玻璃胶囊上 accent 文字对比度不足，改用正文色；关闭档为实色 accent 底，用反色。
+          color: isToday
+              ? (tokens.enabled ? tokens.text : palette.accentText)
+              : tokens.textMuted,
+          fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
         ),
       );
       _text(
@@ -212,8 +282,8 @@ class _GridPainter extends CustomPainter {
         style: TextStyle(
           fontSize: 11.5,
           height: 1.1,
-          color: isToday ? palette.accentText : palette.text,
-          fontWeight: FontWeight.w600,
+          color: isToday && !tokens.enabled ? palette.accentText : tokens.text,
+          fontWeight: FontWeight.w700,
         ),
       );
     }
@@ -235,7 +305,7 @@ class _GridPainter extends CustomPainter {
         style: TextStyle(
           fontSize: 11.5,
           fontWeight: FontWeight.w600,
-          color: palette.text,
+          color: tokens.text,
           height: 1.0,
         ),
       );
@@ -244,14 +314,14 @@ class _GridPainter extends CustomPainter {
         period.start,
         Offset(metrics.padding + 25, y + height / 2 - 15),
         width: metrics.leftWidth - 28,
-        style: TextStyle(fontSize: 8.4, color: palette.textMuted, height: 1.1),
+        style: TextStyle(fontSize: 8.4, color: tokens.textMuted, height: 1.1),
       );
       _text(
         canvas,
         period.end,
         Offset(metrics.padding + 25, y + height / 2 - 2),
         width: metrics.leftWidth - 28,
-        style: TextStyle(fontSize: 8.4, color: palette.textMuted, height: 1.1),
+        style: TextStyle(fontSize: 8.4, color: tokens.textMuted, height: 1.1),
       );
 
       final lineY = y + height;
@@ -260,8 +330,12 @@ class _GridPainter extends CustomPainter {
         Offset(metrics.padding, lineY),
         Offset(size.width - metrics.padding, lineY),
         Paint()
-          ..strokeWidth = sectionBreak ? 1.3 : 0.8
-          ..color = sectionBreak ? palette.border : palette.gridLine,
+          ..strokeWidth = sectionBreak ? 1.2 : 0.8
+          ..color = sectionBreak
+              ? (tokens.enabled
+                  ? tokens.gridLine.withValues(alpha: math.min(1, tokens.gridLine.a * 1.8))
+                  : palette.border)
+              : tokens.gridLine,
       );
     }
   }
@@ -273,11 +347,24 @@ class _GridPainter extends CustomPainter {
     final column = weekdays.indexOf(todayWeekday!);
     final x = metrics.columnX(column);
     final width = metrics.columnWidths[column];
-    final paint = Paint()
-      ..color = palette.accent
-      ..strokeWidth = 1.4;
-    canvas.drawLine(Offset(x + 4, y), Offset(x + width - 4, y), paint);
-    canvas.drawCircle(Offset(x + 4, y), 2.8, Paint()..color = palette.accent);
+    final start = Offset(x + 4, y);
+    final end = Offset(x + width - 4, y);
+
+    if (tokens.enabled) {
+      canvas.drawCircle(
+        start,
+        3.2,
+        Paint()..color = palette.accent.withValues(alpha: 0.18),
+      );
+    }
+    canvas.drawLine(
+      start,
+      end,
+      Paint()
+        ..color = palette.accent
+        ..strokeWidth = 1.4,
+    );
+    canvas.drawCircle(start, 2.8, Paint()..color = palette.accent);
   }
 
   void _paintCards(Canvas canvas) {
@@ -285,33 +372,36 @@ class _GridPainter extends CustomPainter {
     for (final card in cards) {
       final item = card.instance;
       final rect = Rect.fromLTWH(card.rect.x, card.rect.y, card.rect.width, card.rect.height);
-      final (fill, ink) = courseColors(item.title, dark: palette.isDark);
+      // 课程卡片在“完整”档也沿用“关闭”档的样式：实色浅底 + 细边框 +
+      // 左侧色条，两档观感一致。
+      final cc = courseGlassColors(item.title, dark: tokens.dark, glass: false);
       final ongoing = todayWeekday != null && isOngoing(item, today, now);
-      final radius = RRect.fromRectAndRadius(rect, const Radius.circular(7));
+      const r = 7.0;
+      final radius = RRect.fromRectAndRadius(rect, const Radius.circular(r));
 
-      canvas.drawRRect(radius, Paint()..color = fill);
+      canvas.drawRRect(radius, Paint()..color = cc.fill);
       canvas.drawRRect(
         radius,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 0.8
-          ..color = ink.withValues(alpha: 0.20),
+          ..color = cc.border,
       );
 
       canvas.save();
       canvas.clipRRect(radius);
       canvas.drawRect(
         Rect.fromLTWH(rect.left, rect.top, 3.0, rect.height),
-        Paint()..color = ink,
+        Paint()..color = cc.accent,
       );
       canvas.restore();
 
       if (ongoing) {
         canvas.drawRRect(
-          RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(7)),
+          RRect.fromRectAndRadius(rect.deflate(1), const Radius.circular(r)),
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6
+            ..strokeWidth = 1.4
             ..color = palette.accent,
         );
       }
@@ -327,8 +417,8 @@ class _GridPainter extends CustomPainter {
         style: TextStyle(
           fontSize: rect.width >= 62 ? 9.8 : 9.0,
           height: 1.15,
-          fontWeight: FontWeight.w600,
-          color: ink,
+          fontWeight: FontWeight.w700,
+          color: cc.ink,
         ),
         maxLines: 2,
       );
@@ -338,7 +428,7 @@ class _GridPainter extends CustomPainter {
           item.room,
           Offset(textLeft, rect.top + 4 + (rect.height >= 70 ? 26 : 22)),
           width: textWidth,
-          style: TextStyle(fontSize: 9.2, height: 1.1, color: ink.withValues(alpha: 0.72)),
+          style: TextStyle(fontSize: 9.2, height: 1.1, color: cc.ink.withValues(alpha: 0.80)),
         );
       }
       if (rect.height >= 72 && item.teacher.isNotEmpty) {
@@ -347,7 +437,7 @@ class _GridPainter extends CustomPainter {
           item.teacher,
           Offset(textLeft, rect.top + 44),
           width: textWidth,
-          style: TextStyle(fontSize: 9.2, height: 1.1, color: ink.withValues(alpha: 0.62)),
+          style: TextStyle(fontSize: 9.2, height: 1.1, color: cc.ink.withValues(alpha: 0.72)),
         );
       }
 
@@ -372,7 +462,7 @@ class _GridPainter extends CustomPainter {
           style: TextStyle(
             fontSize: 8.0,
             height: 1.0,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
             color: palette.accentText,
           ),
         );
@@ -389,7 +479,7 @@ class _GridPainter extends CustomPainter {
       Offset(centerX - 120, centerY),
       width: 240,
       align: TextAlign.center,
-      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: palette.text),
+      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: tokens.text),
     );
     _text(
       canvas,
@@ -397,7 +487,7 @@ class _GridPainter extends CustomPainter {
       Offset(centerX - 130, centerY + 24),
       width: 260,
       align: TextAlign.center,
-      style: TextStyle(fontSize: 11, color: palette.textMuted),
+      style: TextStyle(fontSize: 11, color: tokens.textMuted),
     );
   }
 
@@ -440,5 +530,8 @@ class _GridPainter extends CustomPainter {
       old.now.minute != now.minute ||
       old.palette.name != palette.name ||
       old.changedKbids != changedKbids ||
-      old.todayWeekday != todayWeekday;
+      old.todayWeekday != todayWeekday ||
+      old.tokens.level != tokens.level ||
+      old.tokens.dark != tokens.dark ||
+      old.entrance != entrance;
 }

@@ -226,6 +226,37 @@ def _looks_like_login_page(text: str) -> bool:
     )
 
 
+def _is_no_course_week_error(exc: BaseException) -> bool:
+    """学期末尾没有排课的周次会返回业务错误，按空周处理。"""
+    return "获取课程表数据失败" in str(exc)
+
+
+def _merge_course_payloads(
+    payloads: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """合并各周课程并按 KBID 去重，重建整学期课程模板。
+
+    ``getCurriculumScheduleByWeek`` 只返回指定周有效的课程；``week=0``
+    等于当前周，不能代表整学期。按周抓取后再合并，才能拿到完整课表。
+    同一 KBID 在不同周的数据一致，保留首次出现的条目。
+    """
+    rows: list[Any] = []
+    seen: set[str] = set()
+    for payload in payloads:
+        data = payload.get("data")
+        if not isinstance(data, list):
+            continue
+        for row in data:
+            if isinstance(row, Mapping):
+                kbid = _text(row.get("KBID"))
+                if kbid:
+                    if kbid in seen:
+                        continue
+                    seen.add(kbid)
+            rows.append(row)
+    return {"code": "0x000000", "msg": "合并周课程", "data": rows}
+
+
 def _text(value: Any) -> str:
     return "" if value is None else str(value).strip()
 
@@ -1075,11 +1106,41 @@ class WfuClient:
                 warnings.append(f"节次表获取失败，已使用配置时间（{exc}）")
                 LOG.warning("节次表获取失败，使用 config.period_times：%s", exc)
 
-            course_payload = self._post_with_retries(
-                http, "getCurriculumScheduleByWeek", {"week": "0"}
-            )
             week_info = parse_week_info(week_payload, warnings)
-            patterns = parse_courses(course_payload, warnings)
+
+            # 课程接口按周过滤：week=0 只是“当前周”，必须逐周抓取后按
+            # KBID 合并，才能得到整学期课表。
+            course_payloads: list[Mapping[str, Any]] = []
+            empty_weeks: list[int] = []
+            last_empty_error: BadResponseError | None = None
+            for week in week_info.weeks:
+                try:
+                    course_payload = self._post_with_retries(
+                        http,
+                        "getCurriculumScheduleByWeek",
+                        {"week": str(week.value)},
+                    )
+                except BadResponseError as exc:
+                    if _is_no_course_week_error(exc):
+                        empty_weeks.append(week.value)
+                        last_empty_error = exc
+                        continue
+                    raise
+                course_payloads.append(course_payload)
+
+            if not course_payloads:
+                raise last_empty_error or BadResponseError(
+                    "getCurriculumScheduleByWeek: 所有周次均未返回课程"
+                )
+            if empty_weeks:
+                warnings.append(
+                    "以下周次没有排课："
+                    + "、".join(str(value) for value in empty_weeks)
+                )
+
+            patterns = parse_courses(
+                _merge_course_payloads(course_payloads), warnings
+            )
             data = build_schedule(
                 week_info,
                 periods,
@@ -1510,25 +1571,44 @@ class WfuClient:
                 http, "getCurriculumScheduleByWeek", {"week": "0"}
             )
             week_info = parse_week_info(week_payload)
+            week0_patterns = parse_courses(week0_payload)
+            all_kbids = {pattern.kbid for pattern in week0_patterns}
+
             current_week = (
                 week_info.this_week or week_info.current_week() or 1
             )
-            current_payload = self._post_with_retries(
+            candidates = [
+                week.value
+                for week in week_info.weeks
+                if week.value != current_week
+            ]
+            # 选一个“有效课程集合与当前周不同”的周，才能证明 week 参数确实
+            # 在过滤；若所有周都一样，退化为第一个不同的周。
+            compare_week = candidates[0] if candidates else current_week
+            for candidate in candidates:
+                expected = {
+                    pattern.kbid
+                    for pattern in week0_patterns
+                    if candidate - 1 < len(pattern.week_mask)
+                    and pattern.week_mask[candidate - 1] == "1"
+                }
+                if expected != all_kbids:
+                    compare_week = candidate
+                    break
+
+            compare_payload = self._post_with_retries(
                 http,
                 "getCurriculumScheduleByWeek",
-                {"week": str(current_week)},
+                {"week": str(compare_week)},
             )
-
-            week0_patterns = parse_courses(week0_payload)
-            current_patterns = parse_courses(current_payload)
-            all_kbids = {pattern.kbid for pattern in week0_patterns}
+            compare_patterns = parse_courses(compare_payload)
             expected_active = {
                 pattern.kbid
                 for pattern in week0_patterns
-                if current_week - 1 < len(pattern.week_mask)
-                and pattern.week_mask[current_week - 1] == "1"
+                if compare_week - 1 < len(pattern.week_mask)
+                and pattern.week_mask[compare_week - 1] == "1"
             }
-            current_kbids = {pattern.kbid for pattern in current_patterns}
+            compare_kbids = {pattern.kbid for pattern in compare_patterns}
 
             raw_items = week0_payload.get("data")
             sample = (
@@ -1553,16 +1633,17 @@ class WfuClient:
                 "week0_items": len(raw_items) if isinstance(raw_items, list) else 0,
                 "week0_kbids": len(all_kbids),
                 "current_week": current_week,
-                "current_items": (
-                    len(current_payload.get("data"))
-                    if isinstance(current_payload.get("data"), list)
+                "compare_week": compare_week,
+                "compare_items": (
+                    len(compare_payload.get("data"))
+                    if isinstance(compare_payload.get("data"), list)
                     else 0
                 ),
-                "current_kbids": len(current_kbids),
+                "compare_kbids": len(compare_kbids),
                 "expected_active_kbids": len(expected_active),
-                "same_kbid_set": current_kbids == expected_active,
-                "returned_all_active": current_kbids.issubset(expected_active),
-                "week_param_filters": current_kbids != all_kbids,
+                "same_kbid_set": compare_kbids == expected_active,
+                "returned_all_active": compare_kbids.issubset(expected_active),
+                "week_param_filters": compare_kbids != all_kbids,
                 "mask_lengths": sorted({len(p.week_mask) for p in week0_patterns}),
                 "fields_present": fields_present,
             }

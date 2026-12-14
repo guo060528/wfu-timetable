@@ -130,11 +130,90 @@ def test_refresh_ok(tmp_path, week_payload, period_payload, course_payload):
     assert [call["rid"] for call in fake.calls] == [
         "getNowTermWeek",
         "getSchoolCalendarByCode",
-        "getCurriculumScheduleByWeek",
+        *["getCurriculumScheduleByWeek"] * 20,
     ]
     assert all(call["allow_redirects"] is False for call in fake.calls)
-    assert fake.calls[-1]["data"]["week"] == "0"
+    week_calls = [
+        call["data"]["week"]
+        for call in fake.calls
+        if call["rid"] == "getCurriculumScheduleByWeek"
+    ]
+    assert week_calls == [str(value) for value in range(1, 21)]
     assert fake.closed is True
+
+
+def test_refresh_merges_courses_from_every_week(
+    tmp_path, week_payload, period_payload, course_payload
+):
+    week1 = copy.deepcopy(course_payload)
+    week1["data"] = [course_payload["data"][0]]
+    week2 = copy.deepcopy(course_payload)
+    week2["data"] = [course_payload["data"][1]]
+    empty = json_response({"code": "0x000000", "msg": "ok", "data": []})
+    responses = {
+        "getNowTermWeek": json_response(week_payload),
+        "getSchoolCalendarByCode": json_response(period_payload),
+        "getCurriculumScheduleByWeek": [
+            json_response(week1),
+            json_response(week2),
+            *[empty] * 18,
+        ],
+    }
+    client, _fake, _store, _config = make_client(tmp_path, responses)
+
+    result = client.refresh()
+
+    assert result.status is FetchStatus.OK
+    assert result.data is not None
+    assert {pattern.kbid for pattern in result.data.patterns} == {"KB001", "KB002"}
+    assert {instance.title for instance in result.data.instances} == {
+        "通信原理",
+        "高等数学",
+    }
+
+
+def test_refresh_treats_no_course_week_error_as_empty(
+    tmp_path, week_payload, period_payload, course_payload
+):
+    empty_week = json_response(
+        {
+            "code": "CampusController_class_0x00000600000",
+            "msg": "获取课程表数据失败",
+        }
+    )
+    responses = {
+        "getNowTermWeek": json_response(week_payload),
+        "getSchoolCalendarByCode": json_response(period_payload),
+        "getCurriculumScheduleByWeek": [
+            json_response(course_payload),
+            *[empty_week] * 19,
+        ],
+    }
+    client, _fake, _store, _config = make_client(tmp_path, responses)
+
+    result = client.refresh()
+
+    assert result.status is FetchStatus.OK
+    assert result.data is not None
+    assert len(result.data.patterns) == 4
+    assert any("没有排课" in warning for warning in result.warnings)
+
+
+def test_refresh_propagates_unexpected_week_error(
+    tmp_path, week_payload, period_payload
+):
+    bad_week = json_response({"code": "0x000001", "msg": "系统繁忙"})
+    responses = {
+        "getNowTermWeek": json_response(week_payload),
+        "getSchoolCalendarByCode": json_response(period_payload),
+        "getCurriculumScheduleByWeek": bad_week,
+    }
+    client, _fake, _store, _config = make_client(tmp_path, responses)
+
+    result = client.refresh()
+
+    assert result.status is FetchStatus.BAD_RESPONSE
+    assert "系统繁忙" in result.message
 
 
 def test_refresh_uses_saved_browser_device_id(
@@ -502,7 +581,7 @@ def test_probe_reports_week_filtering_without_secrets(
     week8["data"]["thisWeek"] = {"name": "10-19 ~ 10-25", "value": 8}
     current = copy.deepcopy(course_payload)
     current["data"] = [
-        item for item in current["data"] if item["SKZC"][7] == "1"
+        item for item in current["data"] if item["SKZC"][1] == "1"
     ]
 
     responses = {
@@ -524,8 +603,9 @@ def test_probe_reports_week_filtering_without_secrets(
     details = report.details
     assert details["this_week"] == 8
     assert details["week0_kbids"] == 4
-    assert details["current_kbids"] == 2
-    assert details["expected_active_kbids"] == 2
+    assert details["compare_week"] == 2
+    assert details["compare_kbids"] == 3
+    assert details["expected_active_kbids"] == 3
     assert details["same_kbid_set"] is True
     assert details["week_param_filters"] is True
     assert details["mask_lengths"] == [25]

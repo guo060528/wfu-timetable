@@ -4,6 +4,8 @@ import '../core/theme.dart';
 import '../data/app_settings.dart';
 import '../services/notification_service.dart';
 import '../state/app_controller.dart';
+import 'glass/glass_panel.dart';
+import 'glass/glass_tokens.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.controller, required this.onLogin});
@@ -22,8 +24,8 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 28),
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 10),
-              child: Text('设置', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: palette.text)),
+              padding: const EdgeInsets.only(left: 6, bottom: 12),
+              child: Text('设置', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: palette.text)),
             ),
             _Section(
               title: '数据刷新',
@@ -86,7 +88,11 @@ class SettingsScreen extends StatelessWidget {
                     showSelectedIcon: false,
                     style: ButtonStyle(
                       visualDensity: VisualDensity.compact,
-                      textStyle: WidgetStateProperty.all(const TextStyle(fontSize: 11)),
+                      textStyle: WidgetStateProperty.all(const TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'Microsoft YaHei',
+                        fontFamilyFallback: ['Noto Sans SC', 'sans-serif'],
+                      )),
                     ),
                     segments: const [
                       ButtonSegment(value: 'auto', label: Text('自动')),
@@ -95,6 +101,40 @@ class SettingsScreen extends StatelessWidget {
                     ],
                     selected: {settings.themeMode},
                     onSelectionChanged: (v) => settings.setTheme(v.first),
+                  ),
+                ),
+              ],
+            ),
+            _Section(
+              title: '视觉效果',
+              palette: palette,
+              children: [
+                _row(
+                  palette,
+                  icon: Icons.auto_awesome_outlined,
+                  title: '液态玻璃效果',
+                  subtitle: settings.visualLevel == VisualLevel.full
+                      ? '完整：白色玻璃 + 柔和模糊'
+                      : '关闭：使用原来的实色主题',
+                  trailing: SegmentedButton<VisualLevel>(
+                    showSelectedIcon: false,
+                    style: ButtonStyle(
+                      visualDensity: VisualDensity.compact,
+                      textStyle: WidgetStateProperty.all(const TextStyle(
+                        fontSize: 10,
+                        fontFamily: 'Microsoft YaHei',
+                        fontFamilyFallback: ['Noto Sans SC', 'sans-serif'],
+                      )),
+                      padding: WidgetStateProperty.all(
+                        const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                    ),
+                    segments: const [
+                      ButtonSegment(value: VisualLevel.full, label: Text('完整')),
+                      ButtonSegment(value: VisualLevel.off, label: Text('关闭')),
+                    ],
+                    selected: {settings.visualLevel},
+                    onSelectionChanged: (v) => settings.setVisualLevel(v.first),
                   ),
                 ),
               ],
@@ -254,7 +294,7 @@ class SettingsScreen extends StatelessWidget {
                   palette,
                   icon: Icons.info_outline,
                   title: '潍坊学院课程表 手机版',
-                  subtitle: 'v1.0.0 · Flutter 3.50.3',
+                  subtitle: 'v1.1.0 · Flutter 3.50.3',
                   onTap: () => _showAbout(context, palette),
                 ),
               ],
@@ -414,7 +454,7 @@ class SettingsScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('潍坊学院课程表'),
         content: const Text(
-          '手机版 v1.0.0\n\n'
+          '手机版 v1.1.0\n\n'
           '数据来源：潍坊学院课程表 H5\n'
           '仅在本机保存登录态与课表缓存\n'
           'Cookie 存入系统安全存储，学号不落盘\n\n'
@@ -447,12 +487,10 @@ class _Section extends StatelessWidget {
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: palette.textMuted, letterSpacing: 0.3),
             ),
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: palette.border),
-            ),
+          GlassPanel(
+            radius: GlassTokens.radiusCard,
+            blur: false,
+            padding: EdgeInsets.zero,
             child: Column(children: children),
           ),
         ],

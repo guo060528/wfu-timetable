@@ -1,5 +1,5 @@
 @echo off
-REM Windows 下 Dart AOT 无法读取中文路径：先镜像到 ASCII 目录构建，再把 APK 复制回来。
+REM Windows: Dart AOT cannot read non-ASCII paths. Mirror to an ASCII dir, build, then copy the APK back.
 setlocal
 set "JAVA_HOME=E:\jdk17"
 set "ANDROID_HOME=E:\Android\Sdk"

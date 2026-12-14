@@ -8,6 +8,9 @@ import '../data/api_client.dart';
 import '../data/app_settings.dart';
 import '../data/cookie_store.dart';
 import '../state/app_controller.dart';
+import 'glass/glass_background.dart';
+import 'glass/glass_panel.dart';
+import 'glass/glass_tokens.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.controller});
@@ -128,6 +131,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = Theme.of(context).brightness == Brightness.dark ? darkPalette : lightPalette;
+    final tokens = GlassTokens.of(context);
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, _) {
@@ -136,86 +140,97 @@ class _LoginScreenState extends State<LoginScreen> {
           _timeout?.cancel();
         }
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('登录课程表'),
-          actions: [
-            IconButton(
-              tooltip: '关闭',
-              onPressed: () {
-                _poll?.cancel();
-                _timeout?.cancel();
-                Navigator.of(context).pop(false);
-              },
-              icon: const Icon(Icons.close),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: GlassBackground()),
+          Scaffold(
+            backgroundColor: Colors.transparent,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              surfaceTintColor: Colors.transparent,
+              title: const Text('登录课程表'),
+              actions: [
+                IconButton(
+                  tooltip: '关闭',
+                  onPressed: () {
+                    _poll?.cancel();
+                    _timeout?.cancel();
+                    Navigator.of(context).pop(false);
+                  },
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-          ],
-        ),
-        body: Column(
-          children: [
-            Container(
-              width: double.infinity,
-              color: palette.accentSoft,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: palette.accent),
+            body: Column(
+              children: [
+                GlassPanel(
+                  margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  radius: 18,
+                  tint: palette.accent.withValues(alpha: tokens.dark ? 0.18 : 0.10),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: palette.accent),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _status,
+                          style: TextStyle(fontSize: 12, color: tokens.text),
+                        ),
+                      ),
+                      Text(
+                        '最多 5 分钟',
+                        style: TextStyle(fontSize: 11, color: tokens.textMuted),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _status,
-                      style: TextStyle(fontSize: 12, color: palette.text),
+                ),
+                Expanded(
+                  child: InAppWebView(
+                    initialUrlRequest: URLRequest(url: WebUri(h5Url)),
+                    initialSettings: InAppWebViewSettings(
+                      javaScriptEnabled: true,
+                      supportZoom: true,
+                      builtInZoomControls: true,
+                      displayZoomControls: false,
+                      useHybridComposition: true,
+                      mediaPlaybackRequiresUserGesture: false,
+                    ),
+                    onWebViewCreated: (controller) {
+                      _web = controller;
+                      _startPolling();
+                    },
+                    onLoadStop: (_, __) => _startPolling(),
+                    onReceivedError: (_, request, error) {
+                      if (request.isForMainFrame == true && mounted) {
+                        setState(() => _status = '网络错误：${error.description}');
+                      }
+                    },
+                  ),
+                ),
+                if (AppSettings.instance.loginDiagnostics && _diag.isNotEmpty)
+                  GlassPanel(
+                    margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                    radius: 16,
+                    padding: const EdgeInsets.all(10),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 140),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          _diag,
+                          style: TextStyle(fontSize: 10.5, color: tokens.textMuted, height: 1.4),
+                        ),
+                      ),
                     ),
                   ),
-                  Text(
-                    '最多 5 分钟',
-                    style: TextStyle(fontSize: 11, color: palette.textMuted),
-                  ),
-                ],
-              ),
+              ],
             ),
-            Expanded(
-              child: InAppWebView(
-                initialUrlRequest: URLRequest(url: WebUri(h5Url)),
-                initialSettings: InAppWebViewSettings(
-                  javaScriptEnabled: true,
-                  supportZoom: true,
-                  builtInZoomControls: true,
-                  displayZoomControls: false,
-                  useHybridComposition: true,
-                  mediaPlaybackRequiresUserGesture: false,
-                ),
-                onWebViewCreated: (controller) {
-                  _web = controller;
-                  _startPolling();
-                },
-                onLoadStop: (_, __) => _startPolling(),
-                onReceivedError: (_, request, error) {
-                  if (request.isForMainFrame == true && mounted) {
-                    setState(() => _status = '网络错误：${error.description}');
-                  }
-                },
-              ),
-            ),
-            if (AppSettings.instance.loginDiagnostics && _diag.isNotEmpty)
-              Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(maxHeight: 150),
-                color: palette.surfaceAlt,
-                padding: const EdgeInsets.all(10),
-                child: SingleChildScrollView(
-                  child: Text(
-                    _diag,
-                    style: TextStyle(fontSize: 10.5, color: palette.textMuted, height: 1.4),
-                  ),
-                ),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

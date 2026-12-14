@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../core/models.dart';
-import '../core/theme.dart';
 import '../state/app_controller.dart';
+import 'glass/glass_button.dart';
+import 'glass/glass_panel.dart';
+import 'glass/glass_tokens.dart';
 
 class ChangesScreen extends StatelessWidget {
   const ChangesScreen({super.key, required this.controller, this.nowOverride});
@@ -15,18 +17,18 @@ class ChangesScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {
-        final palette = Theme.of(context).brightness == Brightness.dark ? darkPalette : lightPalette;
+        final tokens = GlassTokens.of(context);
         final items = controller.changes.take(50).toList();
         return Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('变动记录', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700, color: palette.text)),
+                  Text('变动记录', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: tokens.text)),
                   const Spacer(),
-                  Text('最近 ${items.length} 条', style: TextStyle(fontSize: 11, color: palette.textMuted)),
+                  Text('最近 ${items.length} 条', style: TextStyle(fontSize: 11, color: tokens.textMuted)),
                 ],
               ),
             ),
@@ -36,22 +38,40 @@ class ChangesScreen extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.inbox_outlined, size: 44, color: palette.textMuted),
-                          const SizedBox(height: 10),
-                          Text('还没有变动记录', style: TextStyle(fontSize: 14, color: palette.text)),
+                          Container(
+                            width: 96,
+                            height: 96,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [tokens.panelTop, tokens.panelBottom],
+                              ),
+                              border: Border.all(color: tokens.borderTop.withValues(alpha: 0.6)),
+                              boxShadow: tokens.panelShadow(),
+                            ),
+                            child: Icon(Icons.inbox_outlined, size: 38, color: tokens.textMuted),
+                          ),
+                          const SizedBox(height: 14),
+                          Text('还没有变动记录', style: TextStyle(fontSize: 14, color: tokens.text)),
                           const SizedBox(height: 4),
-                          Text('课程调整后会出现在这里', style: TextStyle(fontSize: 11, color: palette.textMuted)),
+                          Text('课程调整后会出现在这里', style: TextStyle(fontSize: 11, color: tokens.textMuted)),
                         ],
                       ),
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 20),
+                      padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
                       itemCount: items.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 8),
-                      itemBuilder: (context, index) => _ChangeTile(
-                        change: items[index],
-                        palette: palette,
-                        now: nowOverride ?? DateTime.now(),
+                      itemBuilder: (context, index) => GlassEntrance(
+                        index: index,
+                        child: _ChangeTile(
+                          change: items[index],
+                          tokens: tokens,
+                          now: nowOverride ?? DateTime.now(),
+                        ),
                       ),
                     ),
             ),
@@ -63,48 +83,45 @@ class ChangesScreen extends StatelessWidget {
 }
 
 class _ChangeTile extends StatelessWidget {
-  const _ChangeTile({required this.change, required this.palette, required this.now});
+  const _ChangeTile({required this.change, required this.tokens, required this.now});
 
   final Change change;
-  final AppPalette palette;
+  final GlassTokens tokens;
   final DateTime now;
 
   @override
   Widget build(BuildContext context) {
-    final (label, fg, bg) = switch (change.kind) {
-      'added' => ('新增', palette.success, palette.success.withValues(alpha: 0.12)),
-      'removed' => ('删除', palette.danger, palette.dangerSoft),
-      _ => ('修改', palette.warning, palette.warning.withValues(alpha: 0.14)),
+    final palette = tokens.palette;
+    final (label, color) = switch (change.kind) {
+      'added' => ('新增', palette.success),
+      'removed' => ('删除', palette.danger),
+      _ => ('修改', const Color(0xFF4F7CFF)),
     };
-    return Container(
+    return GlassPanel(
+      radius: 16,
+      blur: false,
+      tint: color.withValues(alpha: tokens.enabled ? 0.07 : 0),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: palette.border),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            margin: const EdgeInsets.only(top: 1),
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(5)),
-            child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: fg)),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: GlassTag(label: label, color: color),
           ),
           const SizedBox(width: 9),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(change.text, style: TextStyle(fontSize: 12.5, color: palette.text, height: 1.35)),
+                Text(change.text, style: TextStyle(fontSize: 12.5, color: tokens.text, height: 1.35)),
                 const SizedBox(height: 4),
                 Text(
                   [
                     if (change.timestamp != null) _relative(change.timestamp!),
                     if (change.week != null) '第 ${change.week} 周起',
                   ].join(' · '),
-                  style: TextStyle(fontSize: 10, color: palette.textMuted),
+                  style: TextStyle(fontSize: 10, color: tokens.textMuted),
                 ),
               ],
             ),

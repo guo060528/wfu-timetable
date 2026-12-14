@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wfu_timetable/core/models.dart';
 import 'package:wfu_timetable/core/theme.dart';
+import 'package:wfu_timetable/data/app_settings.dart';
 import 'package:wfu_timetable/data/repository.dart';
 import 'package:wfu_timetable/state/app_controller.dart';
+import 'package:wfu_timetable/ui/glass/glass_tokens.dart';
 import 'package:wfu_timetable/ui/home_shell.dart';
 
 AppController _controller() {
@@ -26,9 +28,13 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(MaterialApp(
-      theme: buildTheme(lightPalette),
-      home: HomeShell(controller: _controller()),
+    await tester.pumpWidget(GlassScope(
+      level: VisualLevel.full,
+      animate: false,
+      child: MaterialApp(
+        theme: buildTheme(lightPalette),
+        home: HomeShell(controller: _controller()),
+      ),
     ));
     await tester.pumpAndSettle();
 

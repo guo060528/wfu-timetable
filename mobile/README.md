@@ -34,11 +34,24 @@ REM 构建请用脚本，或手动镜像到 E:\wfu_build_src2 后执行 flutter 
 flutter run --dart-define=MOCK=true
 ```
 
-打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 53.8 MB，版本 1.0.0，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。
+打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 54.1 MB，版本 1.1.0，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。上一版实色风格保留为 `release\wfu_timetable_v1_flat.apk`。
 
 > 路径说明：工程位于含中文的 `E:\课程表`，`android/gradle.properties` 已设置 `android.overridePathCheck=true`、UTF-8 编码，并关闭 Kotlin 增量编译以规避 Windows 下的缓存写入问题。
 
 > 兼容说明：AGP 9 不再接受 `proguard-android.txt`。工程通过 `pubspec.yaml` 的 `dependency_overrides` 指向 `third_party/flutter_inappwebview_android`（仅把该默认 ProGuard 配置改为 `proguard-android-optimize.txt`），请勿删除该目录。
+
+## 视觉效果与性能
+
+1.1.0 起手机版改为 iOS 26 风格的“液态玻璃”界面，业务逻辑未改动。视觉参数集中在 `lib\ui\glass\glass_tokens.dart`，页面只负责摆放。
+
+- 两档效果（设置 → 视觉效果）：
+  - **完整**：白色玻璃背景 + 实时高斯模糊，静态无动画；默认档位。
+  - **关闭**：回到原来的实色主题，旧截图与旧版观感一致。
+- 观感取向：整体保持干净的白色玻璃，不使用彩色光斑、流光、呼吸/脉冲等装饰动画；课程卡片直接沿用“关闭”档的样式（实色浅底、细边框、左侧色条），悬浮表头、底部导航、下一节课卡片和底部面板使用真正的背景模糊。
+- 底部导航：透明悬浮胶囊，只在按钮外保留一圈长条圆角边框，选中项用白色半透明滑块标示，不遮挡背后的内容。
+- 自动降级：旧版本存过“精简”档的会落到“关闭”；系统开启“移除动画”或高对比度时也会自动按“关闭”渲染。选择会持久化，可随时手动改回。
+- 性能策略：每屏真正使用 `BackdropFilter` 的只有悬浮表头、底部导航、下一节课卡片和底部面板（≤6 个）；课表网格里的课程卡片、设置分组等用渐变、边框和高光“模拟玻璃”，不叠加模糊；背景与内容之间用 `RepaintBoundary` 隔离，背景不随页面滚动。
+- 兼容：已启用 Android edge-to-edge，状态栏 / 手势区透明并按明暗主题切换图标颜色，内容不会被系统栏遮挡。
 
 ## 安装到手机
 
@@ -86,10 +99,12 @@ Cookie 名称为 `CTTICKET`、`APPCTTICKET`、`sessionid`、`md5`、`lang`。学
 ```bat
 flutter test test\core_test.dart
 flutter test test\screenshot_test.dart --update-goldens
+flutter test test\glass_screenshot_test.dart --update-goldens   REM 玻璃风格两档 × 明暗 × 五个页面
 ```
 
 - 核心逻辑与 Python 黄金数据逐条对齐：`test\golden\golden.json`（由 `tool\gen_golden.py` 只读生成）。
 - 截图：`test\screenshots\light.png`、`dark.png`、`empty.png`、`today.png`、`changes.png`。
+- 玻璃风格截图：`test\screenshots\glass\`，文件名 `full|off_{light|dark}_{timetable|today|changes|settings|detail}.png`。
 
 ## 常见问题
 

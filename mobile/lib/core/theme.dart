@@ -125,6 +125,50 @@ int courseIndex(String title) {
   return palette[courseIndex(title)];
 }
 
+/// 玻璃版课程取色：同一色相输出填充 / 描边 / 文字色。
+class GlassCourseColors {
+  const GlassCourseColors({
+    required this.fill,
+    required this.fillTop,
+    required this.border,
+    required this.ink,
+    required this.accent,
+  });
+
+  final Color fill;
+  final Color fillTop;
+  final Color border;
+  final Color ink;
+  final Color accent;
+}
+
+GlassCourseColors courseGlassColors(
+  String title, {
+  required bool dark,
+  bool glass = true,
+}) {
+  final (solidFill, hue) = courseColors(title, dark: dark);
+  if (!glass) {
+    return GlassCourseColors(
+      fill: solidFill,
+      fillTop: solidFill,
+      border: hue.withValues(alpha: 0.2),
+      ink: hue,
+      accent: hue,
+    );
+  }
+  // 玻璃版的底色直接用不透明的浅色实底：与“关闭”档保持同样亮度，
+  // 同时避免课表格线从半透明卡片里透出来形成一条暗线。
+  // 质感交给同一色系的描边、顶部白色高光和左侧色条来表现。
+  return GlassCourseColors(
+    fill: solidFill,
+    fillTop: Colors.white.withValues(alpha: dark ? 0.10 : 0.34),
+    border: hue.withValues(alpha: dark ? 0.45 : 0.22),
+    ink: hue,
+    accent: hue,
+  );
+}
+
 ThemeData buildTheme(AppPalette p) {
   final scheme = ColorScheme.fromSeed(
     seedColor: p.accent,
@@ -172,11 +216,23 @@ ThemeData buildTheme(AppPalette p) {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? p.accent : p.textMuted,
+        (states) => states.contains(WidgetState.selected)
+            ? Colors.white
+            : Colors.white.withValues(alpha: p.isDark ? 0.82 : 0.92),
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? p.accentSoft : p.surfaceAlt,
+        (states) => states.contains(WidgetState.selected)
+            ? p.accent.withValues(alpha: p.isDark ? 0.55 : 0.45)
+            : p.surfaceAlt.withValues(alpha: p.isDark ? 0.9 : 0.75),
       ),
+      trackOutlineColor: WidgetStateProperty.all(
+        Colors.white.withValues(alpha: p.isDark ? 0.18 : 0.5),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface.withValues(alpha: p.isDark ? 0.96 : 0.98),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     dividerTheme: DividerThemeData(color: p.border, thickness: 1),
   );

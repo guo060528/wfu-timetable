@@ -9,6 +9,8 @@ __pycache__/
 # 打包产物
 build/
 dist/
+build_new/
+dist_new/
 *.spec
 *.apk
 *.exe
@@ -17,6 +19,9 @@ dist/
 mobile/release/
 mobile/.dart_tool/
 mobile/.flutter-plugins-dependencies
+
+# 测试产物（golden 测试失败时生成的对比图）
+mobile/test/failures/
 
 # 编辑器 / 系统
 .vscode/
