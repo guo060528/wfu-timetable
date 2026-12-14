@@ -379,7 +379,37 @@ class _GridPainter extends CustomPainter {
       const r = 7.0;
       final radius = RRect.fromRectAndRadius(rect, const Radius.circular(r));
 
+      // 暗色玻璃：先铺一层同色外发光，卡片才会从深色格线上浮起来；
+      // 亮色档保持原来的实色卡片，避免发花。
+      final glassCard = tokens.enabled && tokens.dark;
+      if (glassCard) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(rect.inflate(1.5), const Radius.circular(r + 1.5)),
+          Paint()
+            ..color = cc.accent.withValues(alpha: 0.10)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+        );
+      }
+
       canvas.drawRRect(radius, Paint()..color = cc.fill);
+      if (glassCard) {
+        canvas.save();
+        canvas.clipRRect(radius);
+        final top = Rect.fromLTWH(rect.left, rect.top, rect.width, 26);
+        canvas.drawRect(
+          top,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withValues(alpha: 0.10),
+                Colors.white.withValues(alpha: 0),
+              ],
+            ).createShader(top),
+        );
+        canvas.restore();
+      }
       canvas.drawRRect(
         radius,
         Paint()

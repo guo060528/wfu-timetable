@@ -50,10 +50,43 @@ class _BackgroundPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            Colors.white.withValues(alpha: tokens.dark ? 0.07 : 0.55),
+            Colors.white.withValues(alpha: tokens.dark ? 0.05 : 0.55),
             Colors.white.withValues(alpha: 0),
           ],
         ).createShader(Rect.fromCircle(center: glowCenter, radius: radius)),
+    );
+
+    // 暗色下补两团静态色光。它们不是装饰：玻璃的模糊必须有东西可抓，
+    // 纯色背景上 BackdropFilter 只能把面板糊成一块灰板。
+    if (tokens.dark && tokens.enabled) {
+      _paintGlow(
+        canvas,
+        center: Offset(size.width * 0.12, size.height * 0.02),
+        radius: size.width * 0.9,
+        color: tokens.ambientPrimary.withValues(alpha: 0.09),
+      );
+      _paintGlow(
+        canvas,
+        center: Offset(size.width * 0.96, size.height * 0.78),
+        radius: size.width * 0.72,
+        color: tokens.ambientSecondary.withValues(alpha: 0.05),
+      );
+    }
+  }
+
+  void _paintGlow(
+    Canvas canvas, {
+    required Offset center,
+    required double radius,
+    required Color color,
+  }) {
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [color, color.withValues(alpha: 0)],
+        ).createShader(Rect.fromCircle(center: center, radius: radius)),
     );
   }
 

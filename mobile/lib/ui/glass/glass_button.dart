@@ -30,12 +30,12 @@ class GlassButton extends StatelessWidget {
         : const Color(0xFF3A5BD9);
     final fill = prominent
         ? accent.withValues(alpha: tokens.enabled ? 0.92 : 1)
-        : (tint ?? Colors.white).withValues(
-            alpha: tokens.enabled ? (tokens.dark ? 0.14 : 0.34) : 1,
-          );
+        : tint?.withValues(alpha: tokens.dark ? 0.10 : 0.30) ??
+            tokens.controlFill;
+    // 暗色主按钮是浅蓝底，白字只有 2.2:1；改用主题里的 accentText。
     final fg = prominent
-        ? Colors.white
-        : (tint != null ? tokens.text : tokens.text);
+        ? tokens.palette.accentText
+        : tokens.text;
 
     final content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -76,9 +76,7 @@ class GlassButton extends StatelessWidget {
               border: Border.all(
                 color: prominent
                     ? Colors.white.withValues(alpha: 0.35)
-                    : tokens.enabled && !tokens.dark
-                        ? Colors.white.withValues(alpha: 0.65)
-                        : tokens.borderTop.withValues(alpha: 0.3),
+                    : tokens.controlBorder,
               ),
               gradient: prominent
                   ? LinearGradient(
@@ -93,7 +91,9 @@ class GlassButton extends StatelessWidget {
               boxShadow: tokens.enabled
                   ? [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
+                        color: Colors.black.withValues(
+                          alpha: tokens.dark ? 0.18 : 0.08,
+                        ),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -138,13 +138,9 @@ class GlassIconButton extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: (tint ?? Colors.white).withValues(
-              alpha: tokens.enabled ? (tokens.dark ? 0.12 : 0.32) : 0,
-            ),
+            color: tint == null ? tokens.controlFill : tint!.withValues(alpha: 0.14),
             border: Border.all(
-              color: tokens.enabled
-                  ? Colors.white.withValues(alpha: tokens.dark ? 0.28 : 0.6)
-                  : Colors.transparent,
+              color: tint == null ? tokens.controlBorder : tint!.withValues(alpha: 0.3),
             ),
           ),
           child: Icon(

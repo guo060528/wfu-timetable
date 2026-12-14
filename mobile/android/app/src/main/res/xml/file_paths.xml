@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 更新包下载到 getTemporaryDirectory()/updates，在 Android 上就是 cacheDir。 -->
+    <cache-path name="updates" path="updates/" />
+</paths>

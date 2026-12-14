@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../data/app_settings.dart';
 import '../services/notification_service.dart';
+import '../services/update_service.dart';
 import '../state/app_controller.dart';
 import 'glass/glass_panel.dart';
 import 'glass/glass_tokens.dart';
+import 'update_dialog.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.controller, required this.onLogin});
@@ -286,6 +288,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ],
             ),
+            _UpdateSection(palette: palette),
             _Section(
               title: '关于',
               palette: palette,
@@ -294,7 +297,7 @@ class SettingsScreen extends StatelessWidget {
                   palette,
                   icon: Icons.info_outline,
                   title: '潍坊学院课程表 手机版',
-                  subtitle: 'v1.1.0 · Flutter 3.50.3',
+                  subtitle: '版本信息 · 更新源 GitHub',
                   onTap: () => _showAbout(context, palette),
                 ),
               ],
@@ -448,16 +451,19 @@ class SettingsScreen extends StatelessWidget {
     controller.dispose();
   }
 
-  void _showAbout(BuildContext context, AppPalette palette) {
+  Future<void> _showAbout(BuildContext context, AppPalette palette) async {
+    final version = await UpdateService.instance.appVersion();
+    if (!context.mounted) return;
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('潍坊学院课程表'),
-        content: const Text(
-          '手机版 v1.1.0\n\n'
+        content: Text(
+          '手机版 ${version.display}（${version.code}）\n\n'
           '数据来源：潍坊学院课程表 H5\n'
           '仅在本机保存登录态与课表缓存\n'
-          'Cookie 存入系统安全存储，学号不落盘\n\n'
+          'Cookie 存入系统安全存储，学号不落盘\n'
+          '更新包来自 GitHub Releases\n\n'
           'Flutter 3.50.3 · Dart 3.14.3',
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('知道了'))],
@@ -497,4 +503,187 @@ class _Section extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 检查更新 / 自动检查 / 下载镜像。单独拆出来是为了放下“检查中”状态。
+class _UpdateSection extends StatefulWidget {
+  const _UpdateSection({required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  State<_UpdateSection> createState() => _UpdateSectionState();
+}
+
+class _UpdateSectionState extends State<_UpdateSection> {
+  bool _checking = false;
+  String _version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    UpdateService.instance.appVersion().then((v) {
+      if (mounted) setState(() => _version = '${v.display}（${v.code}）');
+    });
+  }
+
+  Future<void> _check() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final result = await UpdateService.instance.check();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    await showUpdateResult(context, result, onRetry: _check);
+  }
+
+  Future<void> _editMirror() async {
+    final settings = AppSettings.instance;
+    final controller = TextEditingController(text: settings.updateMirror);
+    final value = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('下载镜像'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(hintText: 'https://ghfast.top/'),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '留空表示直连 GitHub。填写镜像前缀后，下载 APK 会优先走镜像'
+              '（把原始链接接在前缀后面），检查版本仍然请求 api.github.com。',
+              style: TextStyle(fontSize: 11, color: widget.palette.textMuted),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('保存'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (value == null) return;
+    if (value.isNotEmpty &&
+        !value.startsWith('http://') &&
+        !value.startsWith('https://')) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('镜像地址需要以 http:// 或 https:// 开头')),
+      );
+      return;
+    }
+    await settings.setUpdateMirror(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+    final settings = AppSettings.instance;
+    return _Section(
+      title: '更新',
+      palette: palette,
+      children: [
+        _row(
+          palette,
+          icon: Icons.autorenew,
+          title: '自动检查更新',
+          subtitle: '启动时每天最多检查一次，只在发现新版本时提示',
+          trailing: Switch(
+            value: settings.autoUpdateCheck,
+            onChanged: (v) => settings.setAutoUpdate(v),
+          ),
+        ),
+        _divider(palette),
+        _row(
+          palette,
+          icon: Icons.system_update_alt,
+          title: '检查更新',
+          subtitle: _version.isEmpty
+              ? '读取当前版本…'
+              : '当前 $_version · GitHub Releases',
+          trailing: _checking
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : TextButton(
+                  onPressed: _check,
+                  child: const Text('检查', style: TextStyle(fontSize: 12)),
+                ),
+        ),
+        _divider(palette),
+        _action(
+          palette,
+          icon: Icons.cloud_download_outlined,
+          title: '下载镜像',
+          subtitle: settings.updateMirror.isEmpty
+              ? '直连 GitHub，国内可能较慢'
+              : settings.updateMirror,
+          onTap: _editMirror,
+        ),
+      ],
+    );
+  }
+
+  Widget _row(
+    AppPalette palette, {
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    Widget? trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: palette.textMuted),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(fontSize: 13, color: palette.text)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: TextStyle(fontSize: 10.5, color: palette.textMuted, height: 1.3)),
+                ],
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing],
+        ],
+      ),
+    );
+  }
+
+  Widget _action(
+    AppPalette palette, {
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: _row(
+        palette,
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        trailing: Icon(Icons.chevron_right, size: 18, color: palette.textMuted),
+      ),
+    );
+  }
+
+  Widget _divider(AppPalette palette) =>
+      Divider(height: 1, indent: 44, color: palette.border);
 }

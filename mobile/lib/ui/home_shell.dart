@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/update_service.dart';
 import '../state/app_controller.dart';
 import 'changes_screen.dart';
 import 'glass/glass_background.dart';
@@ -9,6 +12,7 @@ import 'login_screen.dart';
 import 'settings_screen.dart';
 import 'timetable_screen.dart';
 import 'today_screen.dart';
+import 'update_dialog.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.controller, this.nowOverride});
@@ -58,6 +62,34 @@ class _HomeShellState extends State<HomeShell>
   void initState() {
     super.initState();
     widget.controller.requestedTab.addListener(_onTabRequest);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _autoCheckUpdate());
+  }
+
+  /// 启动后静默检查一次（每天最多一次）。有新版才提示，失败不打扰。
+  Future<void> _autoCheckUpdate() async {
+    if (!mounted) return;
+    // 截图测试会传入固定时间；widget 测试由 FLUTTER_TEST 标记，都不发网络请求。
+    if (widget.nowOverride != null ||
+        Platform.environment['FLUTTER_TEST'] == 'true') {
+      return;
+    }
+    final info = await UpdateService.instance.autoCheck();
+    if (!mounted || info == null) return;
+    await UpdateService.instance.markPrompted(info.version);
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text('发现新版本 v${info.version}'),
+        duration: const Duration(seconds: 10),
+        action: SnackBarAction(
+          label: '查看',
+          onPressed: () {
+            if (mounted) showUpdateDialog(context, info);
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -139,8 +171,14 @@ class _HomeShellState extends State<HomeShell>
                           onLogin: _openLogin,
                           nowOverride: widget.nowOverride,
                         ),
-                        TodayScreen(controller: controller),
-                        ChangesScreen(controller: controller),
+                        TodayScreen(
+                          controller: controller,
+                          nowOverride: widget.nowOverride,
+                        ),
+                        ChangesScreen(
+                          controller: controller,
+                          nowOverride: widget.nowOverride,
+                        ),
                         SettingsScreen(
                           controller: controller,
                           onLogin: _openLogin,

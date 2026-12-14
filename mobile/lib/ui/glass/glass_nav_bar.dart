@@ -48,10 +48,10 @@ class GlassNavBar extends StatelessWidget {
                 final width = constraints.maxWidth / items.length;
                 // 关闭玻璃档时导航是实色底，白色滑块会看不见，改用 accent 淡色。
                 final selectedFill = tokens.enabled
-                    ? Colors.white.withValues(alpha: tokens.dark ? 0.10 : 0.42)
+                    ? Colors.white.withValues(alpha: tokens.dark ? 0.09 : 0.42)
                     : tokens.palette.accent.withValues(alpha: tokens.dark ? 0.22 : 0.14);
                 final selectedBorder = tokens.enabled
-                    ? Colors.white.withValues(alpha: tokens.dark ? 0.16 : 0.55)
+                    ? Colors.white.withValues(alpha: tokens.dark ? 0.14 : 0.55)
                     : tokens.palette.accent.withValues(alpha: tokens.dark ? 0.40 : 0.30);
                 return Stack(
                   children: [

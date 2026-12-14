@@ -102,14 +102,53 @@ class GlassPanel extends StatelessWidget {
       ],
     );
 
-    // 不给面板本身加投影：BackdropFilter 会把投影一起模糊进食面板内部，
-    // 令玻璃面比“关闭”档整体偏暗。层次改为靠描边和背景渐变表达。
+    // 投影单独画在面板轮廓之外：直接给面板加 BoxShadow 会被 BackdropFilter
+    // 模糊进面板内部，令玻璃面发暗；裁掉轮廓内的部分就能两全。
     return Container(
       margin: margin,
-      decoration: BoxDecoration(borderRadius: borderRadius),
-      child: body,
+      child: CustomPaint(
+        painter: tokens.enabled
+            ? _OuterShadowPainter(tokens: tokens, radius: r)
+            : null,
+        child: body,
+      ),
     );
   }
+}
+
+/// 只绘制在圆角轮廓之外的投影。
+class _OuterShadowPainter extends CustomPainter {
+  const _OuterShadowPainter({required this.tokens, required this.radius});
+
+  final GlassTokens tokens;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
+    final outside = Path.combine(
+      PathOperation.difference,
+      Path()..addRect(rect.inflate(48)),
+      Path()..addRRect(rrect),
+    );
+    canvas.save();
+    canvas.clipPath(outside);
+    canvas.drawRRect(
+      rrect.shift(const Offset(0, 6)),
+      Paint()
+        ..color = tokens.shadow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _OuterShadowPainter old) =>
+      old.tokens.dark != tokens.dark ||
+      old.tokens.level != tokens.level ||
+      old.radius != radius;
 }
 
 class _GlassEdgePainter extends CustomPainter {
@@ -238,7 +277,11 @@ class GlassSheetFrame extends StatelessWidget {
           radius: GlassTokens.radiusSheet,
           blur: true,
           sigma: tokens.sheetSigma,
-          tint: Colors.white.withValues(alpha: tokens.dark ? 0.08 : 0.30),
+          // 暗色弹层压一层很薄的深色，避免模糊后的内容把面板顶成浅灰板；
+          // 亮色保持原来的白色提亮。
+          tint: tokens.dark
+              ? Colors.black.withValues(alpha: 0.30)
+              : Colors.white.withValues(alpha: 0.30),
           padding: EdgeInsets.zero,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),

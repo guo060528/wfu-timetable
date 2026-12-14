@@ -102,16 +102,16 @@ const List<(Color, Color)> courseLight = [
 ];
 
 const List<(Color, Color)> courseDark = [
-  (Color(0xFF1E2B45), Color(0xFF9DB8FF)),
-  (Color(0xFF17343A), Color(0xFF7FD4DA)),
-  (Color(0xFF17382A), Color(0xFF7FD3A4)),
-  (Color(0xFF2C3518), Color(0xFFBCD77A)),
-  (Color(0xFF3A2A18), Color(0xFFF0B37E)),
-  (Color(0xFF3A2024), Color(0xFFF08A8A)),
-  (Color(0xFF3A1F2C), Color(0xFFF09AC0)),
-  (Color(0xFF2C2440), Color(0xFFC3A8F0)),
-  (Color(0xFF232A47), Color(0xFFA3B0F5)),
-  (Color(0xFF262B36), Color(0xFFAEB9C9)),
+  (Color(0xFF223050), Color(0xFF9DB8FF)),
+  (Color(0xFF1A3B42), Color(0xFF7FD4DA)),
+  (Color(0xFF1B4030), Color(0xFF7FD3A4)),
+  (Color(0xFF333F1C), Color(0xFFBCD77A)),
+  (Color(0xFF44301A), Color(0xFFF0B37E)),
+  (Color(0xFF432428), Color(0xFFF08A8A)),
+  (Color(0xFF432330), Color(0xFFF09AC0)),
+  (Color(0xFF332A48), Color(0xFFC3A8F0)),
+  (Color(0xFF283153), Color(0xFFA3B0F5)),
+  (Color(0xFF2C3240), Color(0xFFAEB9C9)),
 ];
 
 int courseIndex(String title) {
@@ -152,7 +152,7 @@ GlassCourseColors courseGlassColors(
     return GlassCourseColors(
       fill: solidFill,
       fillTop: solidFill,
-      border: hue.withValues(alpha: 0.2),
+      border: hue.withValues(alpha: dark ? 0.42 : 0.2),
       ink: hue,
       accent: hue,
     );
