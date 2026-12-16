@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wfu_timetable/core/changes.dart';
 import 'package:wfu_timetable/core/ics.dart';
+import 'package:wfu_timetable/core/layout.dart';
 import 'package:wfu_timetable/core/models.dart';
 import 'package:wfu_timetable/core/parser.dart';
 import 'package:wfu_timetable/core/redact.dart';
@@ -104,6 +105,23 @@ void main() {
       expect(data.instances.length, 20);
       expect(data.instances.first.startTime, '08:00');
       expect(data.instances.first.endTime, '09:50');
+    });
+  });
+
+  group('手机课表布局', () {
+    test('周一到周日等宽排进一屏，不横向溢出', () {
+      const weekdays = [1, 2, 3, 4, 5, 6, 7];
+      final metrics = computeMobileMetrics(
+        screenWidth: 366,
+        bodyHeight: 620,
+        weekdays: weekdays,
+        periodCount: 10,
+      );
+      expect(metrics.columnWidths.length, 7);
+      expect(metrics.columnWidths.toSet().length, 1);
+      expect(metrics.contentWidth, lessThanOrEqualTo(366 + 0.01));
+      // 左侧列去掉节次序号后，时间列不应再占掉大块宽度。
+      expect(metrics.leftWidth, lessThanOrEqualTo(48));
     });
   });
 

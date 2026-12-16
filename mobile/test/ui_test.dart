@@ -55,4 +55,30 @@ void main() {
     expect(find.text('刷新间隔'), findsOneWidget);
     expect(find.text('导出 ICS'), findsOneWidget);
   });
+
+  testWidgets('课表左右滑动切换周次', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(GlassScope(
+      level: VisualLevel.full,
+      animate: false,
+      child: MaterialApp(
+        theme: buildTheme(lightPalette),
+        home: HomeShell(controller: _controller()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('第 15 周'), findsOneWidget);
+
+    // 在课表网格上向左滑：下一周。
+    await tester.drag(find.byType(PageView), const Offset(-320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('第 16 周'), findsOneWidget);
+
+    // 向右滑回到上一周。
+    await tester.drag(find.byType(PageView), const Offset(320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('第 15 周'), findsOneWidget);
+  });
 }

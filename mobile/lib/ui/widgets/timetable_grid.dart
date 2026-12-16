@@ -61,7 +61,6 @@ class _TimetableGridState extends State<TimetableGrid> {
         !today.isAfter(weekStart.add(const Duration(days: 6)));
     final todayWeekday = todayInWeek ? today.weekday : null;
     final weekdays = const [1, 2, 3, 4, 5, 6, 7];
-    final narrowWeekend = !instances.any((i) => i.weekday > 5);
     final periodCount = widget.data.periods.isEmpty ? 10 : widget.data.periods.length;
 
     return LayoutBuilder(builder: (context, constraints) {
@@ -70,7 +69,6 @@ class _TimetableGridState extends State<TimetableGrid> {
         bodyHeight: constraints.maxHeight,
         weekdays: weekdays,
         periodCount: periodCount,
-        narrowWeekend: narrowWeekend,
       );
       final cards = layoutCards(instances, weekdays, metrics);
 
@@ -94,24 +92,22 @@ class _TimetableGridState extends State<TimetableGrid> {
           );
           return Opacity(
             opacity: 0.45 + 0.55 * value,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTapUp: (details) {
-                  final pos = details.localPosition;
-                  for (final card in cards.reversed) {
-                    if (card.rect.contains(pos.dx, pos.dy)) {
-                      widget.onTapCourse(card.instance);
-                      return;
-                    }
+            // 整周压缩在一屏内，不在这里做横向滚动，
+            // 让外层 PageView 接管左右滑动来切换周次。
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (details) {
+                final pos = details.localPosition;
+                for (final card in cards.reversed) {
+                  if (card.rect.contains(pos.dx, pos.dy)) {
+                    widget.onTapCourse(card.instance);
+                    return;
                   }
-                },
-                child: CustomPaint(
-                  size: Size(metrics.contentWidth, metrics.contentHeight),
-                  painter: painter,
-                ),
+                }
+              },
+              child: CustomPaint(
+                size: Size(constraints.maxWidth, constraints.maxHeight),
+                painter: painter,
               ),
             ),
           );
@@ -299,29 +295,19 @@ class _GridPainter extends CustomPainter {
       final period = periods[index]!;
       _text(
         canvas,
-        '$index',
-        Offset(metrics.padding + 5, y + height / 2 - 13),
-        width: 20,
-        style: TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          color: tokens.text,
-          height: 1.0,
-        ),
-      );
-      _text(
-        canvas,
         period.start,
-        Offset(metrics.padding + 25, y + height / 2 - 15),
-        width: metrics.leftWidth - 28,
-        style: TextStyle(fontSize: 8.4, color: tokens.textMuted, height: 1.1),
+        Offset(metrics.padding, y + height / 2 - 15),
+        width: metrics.leftWidth - 4,
+        align: TextAlign.center,
+        style: TextStyle(fontSize: 8.6, color: tokens.textMuted, height: 1.1),
       );
       _text(
         canvas,
         period.end,
-        Offset(metrics.padding + 25, y + height / 2 - 2),
-        width: metrics.leftWidth - 28,
-        style: TextStyle(fontSize: 8.4, color: tokens.textMuted, height: 1.1),
+        Offset(metrics.padding, y + height / 2 - 2),
+        width: metrics.leftWidth - 4,
+        align: TextAlign.center,
+        style: TextStyle(fontSize: 8.6, color: tokens.textMuted, height: 1.1),
       );
 
       final lineY = y + height;

@@ -117,7 +117,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       itemBuilder: (context, index) {
                         final pageWeek = index + 1;
                         return Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
+                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 10),
                           child: TimetableGrid(
                             key: ValueKey('week-$pageWeek'),
                             data: data,

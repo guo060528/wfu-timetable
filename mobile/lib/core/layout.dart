@@ -5,10 +5,11 @@ import 'dart:math' as math;
 
 import 'models.dart';
 
-const double defaultLeftWidth = 58.0;
+/// 手机左侧列只显示上下课时间，不再画节次序号，可以窄一些。
+const double defaultLeftWidth = 40.0;
 const double defaultHeaderHeight = 52.0;
 const double defaultPadding = 8.0;
-const double defaultColumnGap = 4.0;
+const double defaultColumnGap = 3.0;
 const double defaultRowGap = 3.0;
 const double cardPadding = 3.0;
 const double laneGap = 3.0;
@@ -73,7 +74,10 @@ class GridMetrics {
   RectF headerRect(int index) => RectF(columnX(index), padding, columnWidths[index], headerHeight);
 
   double get contentWidth =>
-      left + columnWidths.fold<double>(0, (s, w) => s + w) + columnGap * columnWidths.length + padding;
+      left +
+      columnWidths.fold<double>(0, (s, w) => s + w) +
+      columnGap * math.max(0, columnWidths.length - 1) +
+      padding;
 
   double get contentHeight =>
       top + rowHeights.fold<double>(0, (s, h) => s + h) + rowGap * rowHeights.length + padding;
@@ -87,13 +91,13 @@ class PlacedCard {
   final int laneCount;
 }
 
-/// 手机：周一~周日固定显示，周末列在无课时收窄；5 个工作日恰好一屏。
+/// 手机：周一~周日等宽压缩在一屏内，不使用横向滚动，
+/// 这样横向手势可以留给外层 PageView 左右滑动切换周次。
 GridMetrics computeMobileMetrics({
   required double screenWidth,
   required double bodyHeight,
   required List<int> weekdays,
   required int periodCount,
-  bool narrowWeekend = true,
 }) {
   const padding = defaultPadding;
   const leftWidth = defaultLeftWidth;
@@ -101,13 +105,10 @@ GridMetrics computeMobileMetrics({
   const columnGap = defaultColumnGap;
   const rowGap = defaultRowGap;
 
-  final weekdayCount = weekdays.where((d) => d <= 5).length;
-  // 周一~周五恰好占满一屏；周末列窄一些并放在横向滚动区。
-  final usable = screenWidth - leftWidth - padding * 2 - columnGap * 4;
-  final baseWidth = weekdayCount > 0 ? usable / weekdayCount : usable / weekdays.length;
-  final widths = [
-    for (final day in weekdays) day > 5 && narrowWeekend ? baseWidth * 0.62 : baseWidth,
-  ];
+  final count = math.max(1, weekdays.length);
+  final usable = screenWidth - leftWidth - padding * 2 - columnGap * (count - 1);
+  final baseWidth = math.max(1.0, usable / count);
+  final widths = List<double>.filled(count, baseWidth);
 
   final usableHeight = math.max(1.0, bodyHeight - headerHeight - padding * 2);
   final rowHeight = math.max(
