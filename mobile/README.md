@@ -34,7 +34,7 @@ REM 构建请用脚本，或手动镜像到 E:\wfu_build_src2 后执行 flutter 
 flutter run --dart-define=MOCK=true
 ```
 
-打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 54.1 MB，版本 1.2.0，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。上一版实色风格保留为 `release\wfu_timetable_v1_flat.apk`。
+打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 54.1 MB，版本 1.2.1，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。上一版实色风格保留为 `release\wfu_timetable_v1_flat.apk`。
 
 > 路径说明：工程位于含中文的 `E:\课程表`，`android/gradle.properties` 已设置 `android.overridePathCheck=true`、UTF-8 编码，并关闭 Kotlin 增量编译以规避 Windows 下的缓存写入问题。
 
