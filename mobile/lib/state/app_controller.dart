@@ -224,6 +224,26 @@ class AppController extends ChangeNotifier {
   List<CourseInstance> instancesForWeek(int week) =>
       data?.instances.where((i) => i.week == week).toList() ?? const [];
 
+  /// 还没上完的周末（周六 / 周日）课程。
+  /// 手机课表只显示工作日，周末的课放在“变动”页；过了那一天自动消失。
+  List<CourseInstance> upcomingWeekendCourses({DateTime? now}) {
+    final data = this.data;
+    if (data == null) return const [];
+    final current = now ?? DateTime.now();
+    final today = DateTime(current.year, current.month, current.day);
+    final list = data.instances.where((i) {
+      if (i.weekday <= 5) return false;
+      final date = DateTime(i.date.year, i.date.month, i.date.day);
+      return !date.isBefore(today);
+    }).toList()
+      ..sort((a, b) {
+        final byDate = a.date.compareTo(b.date);
+        if (byDate != 0) return byDate;
+        return a.startTime.compareTo(b.startTime);
+      });
+    return list;
+  }
+
   (DateTime, DateTime) weekRange(int week) {
     final info = data?.weekInfo.byValue()[week];
     if (info != null) return (info.start, info.end);

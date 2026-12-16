@@ -23,6 +23,37 @@ AppController _controller() {
   return c;
 }
 
+/// 在第 15 周周六（2026-12-12）加一节周末课。
+AppController _controllerWithWeekend() {
+  final c = _controller();
+  final base = c.data!;
+  c.data = ScheduleData(
+    weekInfo: base.weekInfo,
+    periods: base.periods,
+    patterns: base.patterns,
+    term: base.term,
+    instances: [
+      ...base.instances,
+      CourseInstance(
+        instanceId: 'W-2026-12-12',
+        kbid: 'WEEKEND01',
+        kch: '',
+        title: '周末实验',
+        teacher: '王老师',
+        room: '7201',
+        weekday: 6,
+        startPeriod: 1,
+        endPeriod: 2,
+        startTime: '08:00',
+        endTime: '09:50',
+        date: DateTime(2026, 12, 12),
+        week: 15,
+      ),
+    ],
+  );
+  return c;
+}
+
 void main() {
   testWidgets('底部四个标签可切换', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -80,5 +111,56 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(320, 0));
     await tester.pumpAndSettle();
     expect(find.text('第 15 周'), findsOneWidget);
+  });
+
+  testWidgets('周末课程显示在变动页', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    // 周五：本周末的课显示在“周末课程”里。
+    await tester.pumpWidget(GlassScope(
+      level: VisualLevel.full,
+      animate: false,
+      child: MaterialApp(
+        theme: buildTheme(lightPalette),
+        home: HomeShell(
+          controller: _controllerWithWeekend(),
+          nowOverride: DateTime(2026, 12, 11, 10, 30),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.notifications_none));
+    await tester.pumpAndSettle();
+    expect(find.text('周末课程'), findsOneWidget);
+    expect(find.text('周末实验'), findsOneWidget);
+
+    // 点开可以看详情。
+    await tester.tap(find.text('周末实验'));
+    await tester.pumpAndSettle();
+    expect(find.text('教师'), findsOneWidget);
+  });
+
+  testWidgets('周末过后周末课程自动消失', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    // 下周一：周末已过。
+    await tester.pumpWidget(GlassScope(
+      level: VisualLevel.full,
+      animate: false,
+      child: MaterialApp(
+        theme: buildTheme(lightPalette),
+        home: HomeShell(
+          controller: _controllerWithWeekend(),
+          nowOverride: DateTime(2026, 12, 14, 10),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.notifications_none));
+    await tester.pumpAndSettle();
+    expect(find.text('周末课程'), findsNothing);
+    expect(find.text('周末实验'), findsNothing);
   });
 }

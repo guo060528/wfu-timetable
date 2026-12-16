@@ -34,7 +34,7 @@ REM 构建请用脚本，或手动镜像到 E:\wfu_build_src2 后执行 flutter 
 flutter run --dart-define=MOCK=true
 ```
 
-打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 54.1 MB，版本 1.2.2，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。上一版实色风格保留为 `release\wfu_timetable_v1_flat.apk`。
+打包产物已复制到 `E:\课程表\mobile\release\wfu_timetable.apk`（约 54.1 MB，版本 1.2.3，minSdk 24 / targetSdk 36）。当前使用 **debug 签名**，仅用于自己安装，不能上架应用商店。上一版实色风格保留为 `release\wfu_timetable_v1_flat.apk`。
 
 > 路径说明：工程位于含中文的 `E:\课程表`，`android/gradle.properties` 已设置 `android.overridePathCheck=true`、UTF-8 编码，并关闭 Kotlin 增量编译以规避 Windows 下的缓存写入问题。
 
@@ -54,6 +54,7 @@ flutter run --dart-define=MOCK=true
 - 性能策略：每屏真正使用 `BackdropFilter` 的只有悬浮表头、底部导航、下一节课卡片和底部面板（≤6 个）；课表网格里的课程卡片、设置分组等用渐变、边框和高光“模拟玻璃”，不叠加模糊；背景与内容之间用 `RepaintBoundary` 隔离，背景不随页面滚动。
 - 兼容：已启用 Android edge-to-edge，状态栏 / 手势区透明并按明暗主题切换图标颜色，内容不会被系统栏遮挡。
 - 课表交互：只显示周一~周五，等宽压缩在一屏内，左侧只显示上课 / 下课时间（不再显示 1~10 的节次序号）；在课表区域左右滑动切换上一周 / 下一周，点表头“第 N 周”可直接选周，点课程卡片查看详情。
+- 周末课程：不占课表列，统一列在“变动”页顶部的“周末课程”里（可点开详情）；课程日期一过就自动消失，跨天时界面每分钟自动刷新。
 
 ## 安装到手机
 
