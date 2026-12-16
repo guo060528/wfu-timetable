@@ -60,7 +60,7 @@ class _TimetableGridState extends State<TimetableGrid> {
         !today.isBefore(weekStart) &&
         !today.isAfter(weekStart.add(const Duration(days: 6)));
     final todayWeekday = todayInWeek ? today.weekday : null;
-    final weekdays = const [1, 2, 3, 4, 5, 6, 7];
+    final weekdays = const [1, 2, 3, 4, 5]; // 只显示工作日，周末不再占列
     final periodCount = widget.data.periods.isEmpty ? 10 : widget.data.periods.length;
 
     return LayoutBuilder(builder: (context, constraints) {

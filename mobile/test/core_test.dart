@@ -109,15 +109,15 @@ void main() {
   });
 
   group('手机课表布局', () {
-    test('周一到周日等宽排进一屏，不横向溢出', () {
-      const weekdays = [1, 2, 3, 4, 5, 6, 7];
+    test('周一到周五等宽排进一屏，不横向溢出', () {
+      const weekdays = [1, 2, 3, 4, 5];
       final metrics = computeMobileMetrics(
         screenWidth: 366,
         bodyHeight: 620,
         weekdays: weekdays,
         periodCount: 10,
       );
-      expect(metrics.columnWidths.length, 7);
+      expect(metrics.columnWidths.length, 5);
       expect(metrics.columnWidths.toSet().length, 1);
       expect(metrics.contentWidth, lessThanOrEqualTo(366 + 0.01));
       // 左侧列去掉节次序号后，时间列不应再占掉大块宽度。

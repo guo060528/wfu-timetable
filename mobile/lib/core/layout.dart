@@ -91,8 +91,8 @@ class PlacedCard {
   final int laneCount;
 }
 
-/// 手机：周一~周日等宽压缩在一屏内，不使用横向滚动，
-/// 这样横向手势可以留给外层 PageView 左右滑动切换周次。
+/// 手机：周一~周五等宽压缩在一屏内，不使用横向滚动，
+/// 横向手势留给外层 PageView 左右滑动切换周次；周末不显示。
 GridMetrics computeMobileMetrics({
   required double screenWidth,
   required double bodyHeight,
